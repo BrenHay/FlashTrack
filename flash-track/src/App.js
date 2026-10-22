@@ -1,5 +1,4 @@
 import './App.css';
-import { useState } from 'react';
 import { HashRouter as Router, Routes, Route } from 'react-router-dom'
 
 import { Login } from './pages/login';
@@ -11,9 +10,16 @@ import { Exercise } from './pages/exercise';
 
 import { Layout } from './layout';
 
+import { useEffect } from 'react'
+import { supabase } from './utils/supabase'
+
 // We wrap all the routes in another route for the Navbar, to add to the navbar you only need to edit
 // Navbar.js and add follow the previous code
 function App() {
+  useEffect(() => {
+    testFetch();
+  }, []);
+
   return( // From what I understand, return just renders html code
     <Router>
       <Routes>
@@ -28,6 +34,17 @@ function App() {
       </Routes>
     </Router>
   )
+}
+
+async function testFetch(){
+  const { data: therapy, error } = await supabase.from("therapy").select("*");
+
+  if (error) {
+    console.error("Failed to fetch therapy:", error);
+    return;
+  }
+
+  console.log(therapy);
 }
 
 export default App; // This is only needed for app.js to my knowledge
