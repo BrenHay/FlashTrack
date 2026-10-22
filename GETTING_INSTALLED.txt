@@ -1,0 +1,31 @@
+******************** GETTING STARTED *******************************
+
+To get react js working on your system you'll need to do a couple of things:
+
+1. Install Node.js by going to: https://nodejs.org/en
+
+2. Once installed, using Github Desktop, clone the repository somewhere.
+
+3. In VS Code, open the FlashTrack Folder
+
+4. Press: ctrl + shift + ` to open a terminal
+
+5. in the terminal, type: "cd flash-track"
+
+6. then type: "npm install" in the terminal
+
+7. Once installed, type: "npm start" and the page will compile.
+
+******************* Extra Notes ***********************************
+
+To make new pages, simply put [page].js file into the pages folder in src->pages, and then you'll need to go to app.js and do the following:
+
+- type: import { [Page] } from "./pages/[page]"
+
+- Then in the <Routes> area in function App insert: <Route path="/[pagenameurl]" element = {<[Page]>} />
+
+In order to go to other pages, you'll need to type: "/#/[pageName]" after the localhost and port number
+(at least until we get a navbar up and going).
+
+If you have any questions either google it or @ me on discord for help 
+- Brenden Haywood
