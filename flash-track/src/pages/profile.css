@@ -1,0 +1,153 @@
+.profile {
+  --auth-accent: #0A5DC2;
+  --auth-accent-hover: #084A9B;
+  --auth-accent-soft: #E8F0FB;
+  --auth-ink: #0F1B2D;
+  --auth-muted: #5B6576;
+  --auth-hint: #6B7585;
+  --auth-border: #CBD3DE;
+  --auth-divider: #E4E8EE;
+  --auth-danger: #B42318;
+  --auth-success: #1E7A46;
+  --auth-panel: #F4F7FB;
+
+  max-width: 640px;
+  margin: 0 auto;
+  padding: 24px 16px 48px;
+  box-sizing: border-box;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  color: var(--auth-ink);
+  font-family: Inter, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+}
+
+.profile-loading {
+  color: var(--auth-muted);
+  font-size: 15px;
+}
+
+.profile-header {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  padding: 8px 0 8px;
+}
+
+.profile-avatar {
+  width: 64px;
+  height: 64px;
+  flex-shrink: 0;
+  border-radius: 50%;
+  background: var(--auth-accent-soft);
+  color: var(--auth-accent);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 22px;
+  font-weight: 600;
+}
+
+.profile-header-text {
+  min-width: 0;
+}
+
+.profile-header h1 {
+  margin: 0;
+  font-size: 24px;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+  overflow-wrap: anywhere;
+}
+
+.profile-header p {
+  margin: 2px 0 0;
+  font-size: 14px;
+  color: var(--auth-muted);
+  overflow-wrap: anywhere;
+}
+
+.profile-card {
+  background: #FFFFFF;
+  border: 1px solid var(--auth-divider);
+  border-radius: 16px;
+  padding: 20px;
+}
+
+.profile-card-title {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 18px;
+  color: var(--auth-accent);
+}
+
+.profile-card-title h2 {
+  margin: 0;
+  font-size: 17px;
+  font-weight: 600;
+  color: var(--auth-ink);
+}
+
+.profile-form {
+  display: flex;
+  flex-direction: column;
+}
+
+.profile-field-locked {
+  background: var(--auth-panel);
+}
+
+.profile-field-locked input {
+  color: var(--auth-muted);
+}
+
+.profile-hint {
+  margin: 6px 0 0;
+  font-size: 13px;
+  color: var(--auth-muted);
+}
+
+.profile-success {
+  margin: 10px 0 0;
+  font-size: 14px;
+  color: var(--auth-success);
+}
+
+.profile .auth-button.profile-button {
+  margin-top: 18px;
+  height: 48px;
+}
+
+.profile-facts {
+  margin: 0;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+}
+
+.profile-facts dt {
+  font-size: 13px;
+  color: var(--auth-muted);
+}
+
+.profile-facts dd {
+  margin: 2px 0 0;
+  font-size: 15px;
+  font-weight: 500;
+}
+
+@media (min-width: 768px) {
+  .profile {
+    padding-top: 40px;
+  }
+
+  .profile-card {
+    padding: 24px 28px;
+  }
+
+  .profile .auth-button.profile-button {
+    align-self: flex-start;
+    padding: 0 24px;
+  }
+}
