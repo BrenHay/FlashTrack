@@ -1,11 +1,24 @@
 import { useState } from "react"
+import { supabase } from "../utils/supabase";
 
-export function Exercise()
+import "./therapy.css"
+
+export function Therapy()
 {
     const [name, setName] = useState("");
     const [description, setDescription] = useState("");
     const [metric, setMetric] = useState("");
-    const [measurement, setMeasurement] = useState("");
+
+    const insertTherapy = async() =>{
+        const { error } = await supabase.from('therapy')
+        .insert({therapy_metric_name: metric, therapy_name: name, description: description})
+        if(error){
+            console.error("Error creating therapy: ", error.message)
+        }
+        else{
+            console.log("Successfully created therapy")
+        }
+    }
 
     return(
         <>
@@ -13,6 +26,7 @@ export function Exercise()
             <div>
                 Exercice name
                 <input
+                            className="therapy"
                             id="name"
                             type="text"
                             placeholder="New Exercise..."
@@ -35,14 +49,9 @@ export function Exercise()
                             value={metric}
                             onChange={(e) => { setMetric(e.target.value);}}
                         />
-                Measurement
-                <input
-                            id="measurement"
-                            type="text"
-                            placeholder="HR"
-                            value={measurement}
-                            onChange={(e) => { setMeasurement(e.target.value);}}
-                        />
+                <button type="submit" onClick={() => insertTherapy()}>
+                        Create
+                    </button>
             </div>
         </>
     )   
