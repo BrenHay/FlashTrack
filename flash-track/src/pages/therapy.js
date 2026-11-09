@@ -23,7 +23,7 @@ export function Therapy()
     return(
         <>
             <b>Create Exercise</b>
-            <div>
+            <div className="profile">
                 Exercice name
                 <input
                             className="therapy"
