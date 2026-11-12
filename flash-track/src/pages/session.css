@@ -1,0 +1,127 @@
+.session {
+  --auth-accent: #0A5DC2;
+  --auth-accent-hover: #084A9B;
+  --auth-accent-soft: #E8F0FB;
+  --auth-ink: #0F1B2D;
+  --auth-muted: #5B6576;
+  --auth-hint: #6B7585;
+  --auth-border: #CBD3DE;
+  --auth-divider: #E4E8EE;
+  --auth-danger: #B42318;
+  --auth-success: #1E7A46;
+  --auth-panel: #F4F7FB;
+
+  max-width: 640px;
+  margin: 0 auto;
+  padding: 24px 16px 48px;
+  box-sizing: border-box;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  color: var(--auth-ink);
+  font-family: Inter, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+}
+
+.session-header {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  padding: 8px 0 8px;
+}
+
+.session-header-text {
+  min-width: 0;
+}
+
+.session-header h1 {
+  margin: 0;
+  font-size: 24px;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+  overflow-wrap: anywhere;
+}
+
+.session-header p {
+  margin: 2px 0 0;
+  font-size: 14px;
+  color: var(--auth-muted);
+  overflow-wrap: anywhere;
+}
+
+.session-card {
+  background: #FFFFFF;
+  border: 1px solid var(--auth-divider);
+  border-radius: 16px;
+  padding: 20px;
+}
+
+.session-card-title {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 18px;
+  color: var(--auth-accent);
+}
+
+.session-card-title h2 {
+  margin: 0;
+  font-size: 17px;
+  font-weight: 600;
+  color: var(--auth-ink);
+}
+
+.session-card input{
+  flex: 1;
+  min-width: 0;
+  border: 1px solid;
+  border-radius: 8px;
+  padding: 10px;
+  width: calc(100% - 40px);
+  outline: 1;
+  background: transparent;
+  font: inherit;
+  font-size: 16px; /* 16px stops iPhone zoom on focus */
+  color: var(--auth-ink);
+}
+
+.create-button{
+  margin-top: 20px;
+  border: 0;
+  border-radius: 12px;
+  background: var(--auth-accent);
+  padding: 10px;
+  margin-right: -10px;
+  color: white;
+  font: inherit;
+  font-size: 20px;
+  font-weight: 500;
+  cursor: pointer;
+
+  transition: background-color 0.3s ease;
+}
+
+.create-button:hover{
+  background-color: var(--auth-accent-hover);
+}
+
+.status-message {
+  margin-top: 15px;
+  font-size: 14px;
+}
+
+.status-message.success {
+  color: green !important;
+}
+.status-message.error {
+  color: red !important;
+}
+
+@media (min-width: 768px) {
+  .session {
+    padding-top: 40px;
+  }
+
+  .session-card {
+    padding: 24px 28px;
+  }
+}
