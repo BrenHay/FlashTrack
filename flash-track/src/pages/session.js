@@ -1,14 +1,18 @@
 import { useState, useEffect } from "react"
 import { supabase } from "../utils/supabase";
+import { DayPicker } from "@daypicker/react"
+import { useNavigate } from "react-router-dom";
 import Select from "react-select";
 
 import "./session.css"
 
 export function Session() {
+    const navigate = useNavigate();
     const [name, setName] = useState("");
     const [description, setDescription] = useState("");
     const [therapies, setTherapies] = useState("");
     const [metric, setMetric] = useState("");
+    const [selectedDate, setSelectedDate] = useState(undefined);
     const [statusMessage, setStatusMessage] = useState("");
     const [statusType, setStatusType] = useState("");
 
@@ -42,6 +46,30 @@ export function Session() {
     // }
 
     // Gets the therapies from the "therapy" table, and then format them into options
+
+    // For testing using this UID: 5a2854e9-c490-40b5-99f8-c0c1c96be5fc
+
+    const insertSession = async() =>{
+        if(selectedDate === undefined){
+            const today = new Date();
+            const localDate = `${today.getFullYear()}-${String(today.getMonth() + 1).padStart(2, "0")}-${String(today.getDate()).padStart(2, "0")}`;
+            console.log(localDate);
+        }
+        console.log(therapyList);
+        var leave = false;
+        therapyList.forEach(element => {
+            console.log(element)
+            if(element.therapy == ""){
+                console.log(element);
+                console.log("No therapy selected");
+                leave = true;
+                return
+            }
+        });
+        if(leave)
+            return;
+    }
+    // selectedDate?.toLocaleDateString("en-CA")
     const getTherapies = async () => {
         const { data, error } = await supabase
             .from("therapy")
@@ -115,7 +143,7 @@ export function Session() {
                 </div>
                 <div className="session-card">
                     <div className="therapy-header">
-                        <h3>Therapy </h3>
+                        <h2>Therapy </h2>
                         <button type="submit" className="add-therapy" onClick={addTherapy}>
                             +
                         </button>
@@ -152,21 +180,28 @@ export function Session() {
                     ))}
                     <div className="therapy-header" style={{marginTop: "30px"}}>
                         <p>Don't see one you need? Create one here: </p>
-                        <button className="create-therapy-button"> Create Therapy</button>
+                        <button className="create-therapy-button" onClick={() => navigate("/therapy")}> Create Therapy</button>
                     </div>
                 </div>
 
                 <div className="session-card">
-                    <h3>Date</h3>
-                    <input
-                        id="description"
-                        type="text"
-                        placeholder="Do 5 jumping jacks..."
-                        value={description}
-                        onChange={(e) => { setDescription(e.target.value); }}
+                    <h2>Date</h2>
+                    
+                    <DayPicker
+                        mode="single"
+                        className="session-calendar"
+                        selected={selectedDate}
+                        onSelect={setSelectedDate}
                     />
-                    <button type="submit" className="create-button">
-                        Create
+
+                    {selectedDate && (
+                        <p>
+                            Selected Date: {selectedDate.toLocaleDateString()}
+                        </p>
+                    )}
+        
+                    <button type="submit" className="create-button" style={{marginTop: "20px"}} onClick={() => insertSession()}>
+                        Create Session
                     </button>
                     {statusMessage && (
                         <p className={`status-message ${statusType}`}>

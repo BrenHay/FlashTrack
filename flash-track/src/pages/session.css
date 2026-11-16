@@ -195,6 +195,89 @@
   color: red !important;
 }
 
+.session-calendar {
+  --rdp-accent-color: #2563eb;
+  --rdp-accent-background-color: #dbeafe;
+  --rdp-today-color: #2563eb;
+  --rdp-day_button-border-radius: 8px;
+  --rdp-day_button-width: 100px;
+  --rdp-day_button-height: 70px;
+
+  background-color: white;
+  padding: 15px;
+  border: 2px solid #ddd;
+  border-radius: 12px;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.08);
+  width: calc(100% - 32px);
+  height: 450px;
+}
+
+/* Month and year heading */
+.session-calendar .rdp-month_caption {
+  font-size: 30px;
+  font-weight: bold;
+  color: #333;
+}
+
+.session-calendar .rdp-month_grid {
+  width: calc(100% - 32px);
+  table-layout: fixed;
+  border-spacing: 5px;
+}
+
+/* Weekday labels */
+.session-calendar .rdp-weekday {
+  color: #888;
+  font-size: 20px;
+  font-weight: 600;
+}
+
+/* Individual date buttons */
+.session-calendar .rdp-day_button {
+  border-radius: 8px;
+  font-size: 20px;
+  width: 100%;
+  height: 55px;
+  transition: background-color 0.2s;
+}
+
+.session-calendar .rdp-selected .rdp-day_button {
+  background-color: #2563eb;
+  color: white;
+  border: 2px solid #2563eb;
+  border-radius: 10px;
+}
+
+/* Hover effect */
+.session-calendar .rdp-day_button:hover {
+  background-color: #dbeafe;
+  color: #2563eb;
+}
+
+/* Today's date */
+.session-calendar .rdp-today:not(.rdp-outside) {
+  font-weight: bold;
+  color: #2563eb;
+}
+
+/* Navigation buttons */
+.session-calendar .rdp-button_previous,
+.session-calendar .rdp-button_next {
+  border-radius: 8px;
+  width: 50px;
+  height: 50px;
+  margin-right: 10px;
+  margin-bottom: 10px;
+  color:blue;
+  cursor: pointer;
+}
+
+.session-calendar .rdp-button_previous:hover,
+.session-calendar .rdp-button_next:hover {
+  background-color: #dbeafe;
+}
+
+
 @media (min-width: 768px) {
   .session {
     padding-top: 40px;
