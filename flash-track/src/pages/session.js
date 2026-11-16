@@ -1,17 +1,20 @@
-import { useState } from "react"
+import { useState, useEffect } from "react"
 import { supabase } from "../utils/supabase";
+import Select from "react-select";
 
 import "./session.css"
 
-export function Session()
-{
+export function Session() {
     const [name, setName] = useState("");
     const [description, setDescription] = useState("");
+    const [therapies, setTherapies] = useState("");
     const [metric, setMetric] = useState("");
     const [statusMessage, setStatusMessage] = useState("");
     const [statusType, setStatusType] = useState("");
 
-    const [therapyList, setTherapyList] = useState([{therapy: "", measurement: 0.0}]);
+    const [options, setOptions] = useState([]);
+
+    const [therapyList, setTherapyList] = useState([{ id: crypto.randomUUID(), therapy: "", measurement: 0.0 }]);
 
     //Inserts therapy into the "session" table
     // const insertTherapy = async() =>{
@@ -38,12 +41,61 @@ export function Session()
     //     }
     // }
 
-    // First we need to get multiple inputs added when pressing a button
-    const addTherapy = () => {
-        setTherapyList([...therapyList, {therapy: "", measurement: 0.0}])
+    // Gets the therapies from the "therapy" table, and then format them into options
+    const getTherapies = async () => {
+        const { data, error } = await supabase
+            .from("therapy")
+            .select("*");
+
+        if (error) {
+            console.error("Error fetching therapies:", error.message);
+            return;
+        }
+        const formattedOptions = data.map((therapy) => ({
+            value: therapy.therapy_id,
+            label: therapy.therapy_name,
+            description: therapy.description,
+            metric: therapy.therapy_metric_name
+        }));
+        setOptions(formattedOptions);
     }
 
-    return(
+    // First we need to get multiple inputs added when pressing a button
+    const addTherapy = () => {
+        console.log("Add");
+        setTherapyList([...therapyList, { id: crypto.randomUUID(), therapy: "", measurement: 0.0 }])
+    }
+
+    const changeTherapy = (value, i) => {
+        setTherapyList(prev =>
+            prev.map((item, index) =>
+                index === i ? { ...item, therapy: value.value } : item
+            ));
+
+        console.log(therapyList);
+    }
+
+    const changeMeasurement = (value, i) => {
+        setTherapyList(prev =>
+            prev.map((item, index) =>
+                index === i ? { ...item, measurement: value } : item
+            ));
+    }
+
+    const removeTherapy = (i) => {
+        console.log(i);
+        if (therapyList.length > 1) {// if there is more than 1 therapy then remove
+            setTherapyList(prev => prev.filter((_, index) => index !== i));
+        } else {
+            console.log("There must be at least one therapy")
+        }
+    }
+
+    useEffect(() => {
+        getTherapies();
+    }, []);
+
+    return (
         <div>
             <div className="session">
                 <div className="session-card">
@@ -60,31 +112,52 @@ export function Session()
                         value={name}
                         onChange={(e) => { setName(e.target.value); }}
                     />
-                    <h4>Therapy</h4>
+                </div>
+                <div className="session-card">
+                    <div className="therapy-header">
+                        <h3>Therapy </h3>
+                        <button type="submit" className="add-therapy" onClick={addTherapy}>
+                            +
+                        </button>
+                    </div>
 
                     {therapyList.map((singleTherapy, index) => (
-                        <div key={index}>
-                            <input
-                                id="description"
-                                type="text"
-                                placeholder="Do 5 jumping jacks..."
-                                value={description}
-                                onChange={(e) => { setDescription(e.target.value); }}
+                        <div className="therapy-row" key={singleTherapy.id}>
+                            <Select
+                                className="therapy-select"
+                                options={options}
+                                formatOptionLabel={(option) => (
+                                    <div>
+                                        <strong>{option.label}</strong>
+                                        <div style={{ fontSize: "12px", color: "gray" }}>
+                                            {option.description}
+                                        </div>
+                                        <div style={{ fontSize: "11px", color: "blue" }}>
+                                            Metric: {option.metric}
+                                        </div>
+                                    </div>
+                                )}
+                                onChange={(e) => { changeTherapy(e, index) }}
                             />
                             <input
-                                id="description"
-                                type="text"
-                                placeholder="Do 5 jumping jacks..."
-                                value={description}
-                                onChange={(e) => { setDescription(e.target.value); }}
+                                id="measurement"
+                                type="number"
+                                placeholder="..."
+                                className="therapy-measurement"
+                                value={singleTherapy.measurement}
+                                onChange={(e) => { changeMeasurement(e.target.value, index); }}
                             />
+                            <button type="submit" onClick={() => removeTherapy(index)}>X</button>
                         </div>
                     ))}
+                    <div className="therapy-header" style={{marginTop: "30px"}}>
+                        <p>Don't see one you need? Create one here: </p>
+                        <button className="create-therapy-button"> Create Therapy</button>
+                    </div>
+                </div>
 
-                    <button type="submit" className="create-button" onClick={addTherapy}>
-                        Add Therapy
-                    </button>
-
+                <div className="session-card">
+                    <h3>Date</h3>
                     <input
                         id="description"
                         type="text"
@@ -92,16 +165,8 @@ export function Session()
                         value={description}
                         onChange={(e) => { setDescription(e.target.value); }}
                     />
-                    <h4>Metric</h4>
-                    <input
-                        id="metric"
-                        type="text"
-                        placeholder="Heart Rate..."
-                        value={metric}
-                        onChange={(e) => { setMetric(e.target.value); }}
-                    />
                     <button type="submit" className="create-button">
-                        Create 
+                        Create
                     </button>
                     {statusMessage && (
                         <p className={`status-message ${statusType}`}>
@@ -111,5 +176,5 @@ export function Session()
                 </div>
             </div>
         </div>
-    )   
+    )
 }

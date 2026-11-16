@@ -70,7 +70,7 @@
   color: var(--auth-ink);
 }
 
-.session-card input{
+.session-card input {
   flex: 1;
   min-width: 0;
   border: 1px solid;
@@ -80,12 +80,90 @@
   outline: 1;
   background: transparent;
   font: inherit;
-  font-size: 16px; /* 16px stops iPhone zoom on focus */
+  font-size: 16px;
+  /* 16px stops iPhone zoom on focus */
   color: var(--auth-ink);
 }
 
-.create-button{
-  margin-top: 20px;
+.therapy-header,
+.therapy-row {
+  display: grid;
+  grid-template-columns: 3fr 1fr 40px;
+  gap: 10px;
+  align-items: center;
+  margin-bottom: 15px;
+}
+
+.therapy-header {
+  margin-bottom: 10px;
+}
+
+.therapy-header h4 {
+  grid-column: 1 / 3;
+}
+
+.add-therapy {
+  grid-column: 3;
+  justify-self: center;
+}
+
+.therapy-select {
+  grid-column: 1;
+
+}
+
+.therapy-measurement {
+  grid-column: 2;
+}
+
+.therapy-row button {
+  flex: 0 0 auto;
+  border-radius: 8px;
+  background-color: red;
+  font-size: 20px;
+  color: white;
+  padding: 9px;
+
+  transition: background-color 0.3s ease;
+}
+
+.therapy-row button:hover {
+  background-color: darkred;
+}
+
+.add-therapy {
+  border-radius: 8px;
+  background-color: green;
+  font-size: 20px;
+  color: white;
+  padding: 11px;
+
+  transition: background-color 0.3s ease;
+}
+
+.add-therapy:hover {
+  background-color: darkgreen;
+}
+
+.create-therapy-button {
+  border: 0;
+  border-radius: 12px;
+  background: var(--auth-accent);
+  padding: 7px;
+  margin-right: -10px;
+  color: white;
+  font: inherit;
+  font-weight: 500;
+  cursor: pointer;
+
+  transition: background-color 0.3s ease;
+}
+
+.create-therapy-button:hover {
+  background-color: var(--auth-accent-hover);
+}
+
+.create-button {
   border: 0;
   border-radius: 12px;
   background: var(--auth-accent);
@@ -100,7 +178,7 @@
   transition: background-color 0.3s ease;
 }
 
-.create-button:hover{
+.create-button:hover {
   background-color: var(--auth-accent-hover);
 }
 
@@ -112,6 +190,7 @@
 .status-message.success {
   color: green !important;
 }
+
 .status-message.error {
   color: red !important;
 }
