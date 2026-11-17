@@ -8,7 +8,7 @@ import { Dashboard } from './pages/dashboard';
 import { Patient } from './pages/patient';
 import { Session } from './pages/session';
 import { Profile } from './pages/profile';
-import { Exercise } from './pages/exercise';
+import { Therapy } from './pages/therapy';
 
 import { Layout } from './layout';
 import { ProtectedRoute } from './components/ProtectedRoute';
@@ -28,7 +28,7 @@ function App() {
             <Route path="/patient" element={<Patient/>}/>
             <Route path="/session" element={<Session/>}/>
             <Route path="/profile" element={<Profile/>}/>
-            <Route path="/exercise" element={<Exercise/>}/>
+            <Route path="/therapy" element={<Therapy/>}/>
           </Route>
         </Route>
       </Routes>

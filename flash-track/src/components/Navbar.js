@@ -15,7 +15,7 @@ export function Navbar() {
             <Link to="/patient">Patient</Link>
             <Link to="/session">Session</Link>
             <Link to="/profile">Profile</Link>
-            <Link to="/exercise">Exercise</Link>
+            <Link to="/therapy">therapy</Link>
             <button type="button" onClick={handleSignOut}>Sign out</button>
         </>
     )
