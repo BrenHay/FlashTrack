@@ -1,14 +1,24 @@
 import { useState, useEffect } from "react"
 import { supabase } from "../utils/supabase";
 import { DayPicker } from "@daypicker/react"
-import { useNavigate } from "react-router-dom";
+import { useNavigate, useSearchParams } from "react-router-dom";
 import Select from "react-select";
 
+// The calendar's own base styles (layout of the month, arrows, etc). session.css changes the colours on top
+import "@daypicker/react/style.css"
 import "./session.css"
+
+// Supabase wants "YYYY-MM-DD", so build it by hand from the local date
+// (toLocaleDateString() gives "11/18/2026" in the US, which is the wrong format)
+const toDateString = (date) =>
+    `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, "0")}-${String(date.getDate()).padStart(2, "0")}`;
 
 export function Session() {
     const navigate = useNavigate();
-    const [name, setName] = useState("");
+    const [searchParams] = useSearchParams();
+    // "name" holds the chosen patient's ID. The Patients page can pick one for us with ?patient=<id>
+    const [name, setName] = useState(searchParams.get("patient") || "");
+    const [patientOptions, setPatientOptions] = useState([]);
     const [selectedDate, setSelectedDate] = useState(undefined);
     const [statusMessage, setStatusMessage] = useState("");
     const [statusType, setStatusType] = useState("");
@@ -50,18 +60,17 @@ export function Session() {
         // First check if the selected date is defined
         console.log(selectedDate);
         var localDate = "";
-        if(name == ""){
+        if(name === ""){
             setStatusType("error");
-            setStatusMessage("Patient ID not given...")
+            setStatusMessage("No patient chosen...")
             return;
         }
         if (selectedDate === undefined) {
             // If not, set it to today
-            const today = new Date();
-            localDate = `${today.getFullYear()}-${String(today.getMonth() + 1).padStart(2, "0")}-${String(today.getDate()).padStart(2, "0")}`;
+            localDate = toDateString(new Date());
             console.log(localDate);
         }else{ // Else, set it to selectedDate
-            localDate = selectedDate.toLocaleDateString();
+            localDate = toDateString(selectedDate);
         }
         // Then, check to see if there are any therapies that aren't selected
         const hasEmptyTherapy = therapyList.some(element => element.therapy === "");
@@ -82,7 +91,7 @@ export function Session() {
         console.log(sessions);
 
         // Then, insert!
-        const { data, error } = await supabase
+        const { error } = await supabase
             .from("session")
             .insert(sessions);
 
@@ -95,8 +104,11 @@ export function Session() {
             console.log("Sessions inserted successfully!!");
             setStatusType("success");
             setStatusMessage("Created Session successfully!")
+            // Empty the therapies and date for the next session, but keep the patient picked
+            setTherapyList([{ id: crypto.randomUUID(), therapy: "", measurement: 0.0 }]);
+            setSelectedDate(undefined);
         }
-        
+
     }
 
     
@@ -117,6 +129,28 @@ export function Session() {
             metric: therapy.therapy_metric_name
         }));
         setOptions(formattedOptions);
+    }
+
+    // Gets this therapist's patients from "patient_profile" so they can be picked by name
+    const getPatients = async () => {
+        const { data: { user } } = await supabase.auth.getUser();
+        if (!user) return;
+
+        const { data, error } = await supabase
+            .from("patient_profile")
+            .select("patient_id, profile_name")
+            .eq("therapist_id", user.id)
+            .order("profile_name");
+
+        if (error) {
+            console.error("Error fetching patients:", error.message);
+            return;
+        }
+        const formattedOptions = data.map((patient) => ({
+            value: patient.patient_id,
+            label: patient.profile_name || `Patient ${patient.patient_id.slice(0, 8)}`
+        }));
+        setPatientOptions(formattedOptions);
     }
 
     // First we need to get multiple inputs added when pressing a button
@@ -152,6 +186,7 @@ export function Session() {
 
     useEffect(() => {
         getTherapies();
+        getPatients();
     }, []);
 
     return (
@@ -163,13 +198,14 @@ export function Session() {
                             <h1>Create Session</h1>
                         </div>
                     </header>
-                    <h4>Patient ID</h4>
-                    <input
-                        id="name"
-                        type="text"
-                        placeholder="New Exercise..."
-                        value={name}
-                        onChange={(e) => { setName(e.target.value); }}
+                    <h4>Patient</h4>
+                    <Select
+                        className="patient-select"
+                        options={patientOptions}
+                        placeholder="Choose a patient..."
+                        value={patientOptions.find((option) => option.value === name) || null}
+                        onChange={(option) => { setName(option.value); }}
+                        noOptionsMessage={() => "No patients yet. Add one on the Patients page."}
                     />
                 </div>
                 <div className="session-card">
@@ -237,6 +273,12 @@ export function Session() {
                     {statusMessage && (
                         <p className={`status-message ${statusType}`}>
                             {statusMessage}
+                            {/* After saving, let them jump straight to the patient's progress */}
+                            {statusType === "success" && (
+                                <button type="button" className="view-progress-button" onClick={() => navigate(`/patient?open=${name}`)}>
+                                    See their progress
+                                </button>
+                            )}
                         </p>
                     )}
                 </div>

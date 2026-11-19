@@ -1,0 +1,145 @@
+/* The shell wraps every signed-in page, so the colours live here once
+   and the menu and pages all pick up the same ones */
+.app-shell {
+  --auth-accent: #0A5DC2;
+  --auth-accent-hover: #084A9B;
+  --auth-accent-soft: #E8F0FB;
+  --auth-ink: #0F1B2D;
+  --auth-muted: #5B6576;
+  --auth-hint: #6B7585;
+  --auth-border: #CBD3DE;
+  --auth-divider: #E4E8EE;
+  --auth-danger: #B42318;
+  --auth-success: #1E7A46;
+  --auth-panel: #F4F7FB;
+
+  min-height: 100vh;
+  background: var(--auth-panel);
+  color: var(--auth-ink);
+  font-family: Inter, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+}
+
+.nav {
+  position: sticky;
+  top: 0;
+  z-index: 20;
+  background: #FFFFFF;
+  border-bottom: 1px solid var(--auth-divider);
+}
+
+.nav-inner {
+  max-width: 960px;
+  margin: 0 auto;
+  padding: 10px 16px;
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  box-sizing: border-box;
+}
+
+.nav-brand {
+  flex-shrink: 0;
+  color: var(--auth-ink);
+  text-decoration: none;
+}
+
+/* The login page's logo has its own padding; tighten it up for the bar */
+.nav-brand .auth-brand {
+  padding: 0;
+}
+
+.nav-links {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  gap: 4px;
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+
+.nav-links::-webkit-scrollbar {
+  display: none;
+}
+
+.nav-link {
+  flex-shrink: 0;
+  padding: 8px 14px;
+  border-radius: 10px;
+  color: var(--auth-muted);
+  font-size: 15px;
+  font-weight: 500;
+  text-decoration: none;
+  white-space: nowrap;
+}
+
+.nav-link:hover {
+  background: var(--auth-panel);
+  color: var(--auth-ink);
+}
+
+.nav-link.active {
+  background: var(--auth-accent-soft);
+  color: var(--auth-accent);
+  font-weight: 600;
+}
+
+.nav-link:focus-visible,
+.nav-signout:focus-visible,
+.nav-brand:focus-visible {
+  outline: 2px solid var(--auth-accent);
+  outline-offset: 2px;
+}
+
+.nav-signout {
+  flex-shrink: 0;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  height: 38px;
+  padding: 0 14px;
+  border: 1px solid var(--auth-border);
+  border-radius: 10px;
+  background: #FFFFFF;
+  color: var(--auth-ink);
+  font: inherit;
+  font-size: 14px;
+  font-weight: 500;
+  cursor: pointer;
+}
+
+.nav-signout:hover {
+  background: var(--auth-panel);
+}
+
+/* Smaller screens: logo and sign out on top, the page links scroll underneath */
+@media (max-width: 860px) {
+  .nav-inner {
+    flex-wrap: wrap;
+    gap: 8px 12px;
+  }
+
+  .nav-brand {
+    flex: 1;
+  }
+
+  .nav-links {
+    order: 3;
+    flex-basis: 100%;
+    margin: 0 -16px;
+    padding: 0 12px;
+  }
+
+}
+
+/* Phones: sign out shrinks to just its icon */
+@media (max-width: 480px) {
+  .nav-signout span {
+    display: none;
+  }
+
+  .nav-signout {
+    width: 38px;
+    padding: 0;
+    justify-content: center;
+  }
+}

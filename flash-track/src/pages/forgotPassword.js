@@ -16,7 +16,7 @@ export function ForgotPassword()
     async function sendLink()
     {
         setLoading(true)
-        // Same message whether or not the account exists, so emails can't be checked here
+        // same message either way so people can't check which emails have accounts
         await supabase.auth.resetPasswordForEmail(email.trim(), {
             redirectTo: window.location.origin + window.location.pathname + "#/reset-password"
         })
@@ -87,7 +87,7 @@ export function ForgotPassword()
                 {error && <p className="auth-error">{error}</p>}
 
                 <button type="submit" className="auth-button" disabled={loading}>
-                    {loading ? "Sending…" : "Send reset link"}
+                    {loading ? "Sending..." : "Send reset link"}
                 </button>
 
                 <p className="auth-footer-line">Remembered it? <Link to="/" className="auth-link">Back to sign in</Link></p>

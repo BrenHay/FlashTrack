@@ -7,7 +7,7 @@ import "./profile.css"
 
 const formatDate = (iso) => iso
     ? new Date(iso).toLocaleDateString(undefined, { year: "numeric", month: "long", day: "numeric" })
-    : "—"
+    : "-"
 
 function initials(name, email)
 {
@@ -45,7 +45,7 @@ export function Profile()
             setUser(data.user)
             let username = data.user.user_metadata?.username || ""
 
-            // therapist_account is the team's table; each row is linked to its login by user_id
+            // therapist_account rows are linked to the login by user_id
             const { data: account } = await supabase
                 .from("therapist_account")
                 .select("username")
@@ -94,7 +94,7 @@ export function Profile()
 
         setSavingPassword(true)
 
-        // Re-check the current password so someone at an unlocked computer can't change it
+        // check the old password first so someone else can't change it
         const { error: wrongCurrent } = await supabase.auth.signInWithPassword({ email: user.email, password: current })
         if (wrongCurrent)
         {
@@ -119,7 +119,7 @@ export function Profile()
         navigate("/")
     }
 
-    if (!user) return <div className="profile"><p className="profile-loading">Loading your profile…</p></div>
+    if (!user) return <div className="profile"><p className="profile-loading">Loading your profile...</p></div>
 
     return(
         <div className="profile">
@@ -161,7 +161,7 @@ export function Profile()
                     {nameStatus.success && <p className="profile-success" role="status">{nameStatus.success}</p>}
 
                     <button type="submit" className="auth-button profile-button" disabled={savingName || name.trim() === savedName}>
-                        {savingName ? "Saving…" : "Save changes"}
+                        {savingName ? "Saving..." : "Save changes"}
                     </button>
                 </form>
             </section>
@@ -225,7 +225,7 @@ export function Profile()
                     {passwordStatus.success && <p className="profile-success" role="status">{passwordStatus.success}</p>}
 
                     <button type="submit" className="auth-button profile-button" disabled={savingPassword}>
-                        {savingPassword ? "Changing…" : "Change password"}
+                        {savingPassword ? "Changing..." : "Change password"}
                     </button>
                 </form>
             </section>

@@ -1,6 +1,6 @@
 import React, { useState } from "react";
 
-export default function PatientCard({ name, lastSessionDate, onCardClick }) {
+export default function PatientCard({ name, lastSessionDate, onCardClick, onEdit, onRemove }) {
   const [menuOpen, setMenuOpen] = useState(false);
 
   const handleDotsClick = (e) => {
@@ -11,10 +11,10 @@ export default function PatientCard({ name, lastSessionDate, onCardClick }) {
   const handleOptionClick = (e, action) => {
     e.stopPropagation();
     setMenuOpen(false);
-    console.log(`${action} clicked for ${name}`);
+    action?.();
   };
 
-  // TODO: The edit/remove patient options probably need to be linked to Ishan's patient creator in the future
+  // Edit and Remove both take you to the Patients page, where renaming and deleting live
   return (
     <div className="patient-card" onClick={onCardClick}>
       <div className="patient-card-info">
@@ -37,14 +37,14 @@ export default function PatientCard({ name, lastSessionDate, onCardClick }) {
             <button
               type="button"
               className="dropdown-item"
-              onClick={(e) => handleOptionClick(e, "Edit")}
+              onClick={(e) => handleOptionClick(e, onEdit)}
             >
               Edit Patient
             </button>
             <button
               type="button"
               className="dropdown-item danger"
-              onClick={(e) => handleOptionClick(e, "Remove")}
+              onClick={(e) => handleOptionClick(e, onRemove)}
             >
               Remove Profile
             </button>

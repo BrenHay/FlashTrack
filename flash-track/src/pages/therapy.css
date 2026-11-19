@@ -116,6 +116,53 @@
   color: red !important;
 }
 
+/* List of therapies that already exist */
+.therapy-list-title {
+  margin: 0 0 8px;
+  font-size: 17px;
+  font-weight: 600;
+}
+
+.therapy-list-empty {
+  margin: 0;
+  font-size: 14px;
+  color: var(--auth-muted);
+}
+
+.therapy-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.therapy-list li {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 12px;
+  padding: 12px 0;
+  border-bottom: 1px solid var(--auth-divider);
+}
+
+.therapy-list li:last-child {
+  border-bottom: 0;
+}
+
+.therapy-list p {
+  margin: 2px 0 0;
+  font-size: 14px;
+  color: var(--auth-muted);
+}
+
+.therapy-list-metric {
+  flex-shrink: 0;
+  padding: 3px 10px;
+  border-radius: 999px;
+  background: var(--auth-accent-soft);
+  color: var(--auth-accent);
+  font-size: 13px;
+}
+
 @media (min-width: 768px) {
   .therapy {
     padding-top: 40px;

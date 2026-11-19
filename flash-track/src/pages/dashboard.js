@@ -92,10 +92,14 @@ export function Dashboard() {
     loadDashboard();
   }, []);
 
-  // TODO: link with specific patient page
-  // right now it just goes to a general patient page
+  // Opens this patient's card on the Patients page (it reads ?open= from the URL)
   const handleSelectPatient = (patient) => {
-    navigate("/patient");
+    navigate(`/patient?open=${patient.id}`);
+  };
+
+  // Same, but also brings up the "Delete patient?" box so they can confirm
+  const handleRemovePatient = (patient) => {
+    navigate(`/patient?open=${patient.id}&remove=1`);
   };
 
   return (
@@ -111,7 +115,7 @@ export function Dashboard() {
           <button
             type="button"
             className="primary-btn"
-            onClick={() => console.log("Create patient clicked")}
+            onClick={() => navigate("/patient?add=1")}
           >
             + Create Patient
           </button>
@@ -130,6 +134,8 @@ export function Dashboard() {
                   name={patient.name}
                   lastSessionDate={patient.lastSessionDate}
                   onCardClick={() => handleSelectPatient(patient)}
+                  onEdit={() => handleSelectPatient(patient)}
+                  onRemove={() => handleRemovePatient(patient)}
                 />
               ))}
             </div>
