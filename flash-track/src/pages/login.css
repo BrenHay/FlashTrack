@@ -64,7 +64,7 @@
   justify-content: center;
 }
 
-/* Photo area (phone: top of the screen) */
+/* photo at the top on phones */
 .auth-hero {
   height: 290px;
   flex-shrink: 0;
@@ -79,7 +79,7 @@
   display: none;
 }
 
-/* Form area (phone: a sheet sliding over the photo) */
+/* form area */
 .auth-panel {
   flex: 1;
   margin-top: -28px;
@@ -153,7 +153,7 @@
   outline: 0;
   background: transparent;
   font: inherit;
-  font-size: 16px; /* 16px stops iPhone zoom on focus */
+  font-size: 16px; /* 16px so iPhones don't zoom in */
   color: var(--auth-ink);
 }
 
@@ -394,12 +394,12 @@
   margin-right: auto;
 }
 
-/* Pages without the photo (forgot / reset password) */
+/* forgot / reset password pages (no photo) */
 .auth-simple {
   padding-top: 20px;
 }
 
-/* Tablets and laptops: photo on the left, card on the right */
+/* bigger screens: photo on the left, form on the right */
 @media (min-width: 768px) {
   .auth-split {
     display: grid;

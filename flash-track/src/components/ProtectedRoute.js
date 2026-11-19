@@ -4,7 +4,7 @@ import { supabase } from "../utils/supabase"
 
 export function ProtectedRoute()
 {
-    const [session, setSession] = useState(undefined) // undefined = still checking
+    const [session, setSession] = useState(undefined) // undefined while checking
 
     useEffect(() => {
         supabase.auth.getSession().then(({ data }) => setSession(data.session))

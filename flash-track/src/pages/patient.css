@@ -1,0 +1,375 @@
+.patient-top {
+  padding: 8px 0;
+}
+
+.patient-top h1 {
+  margin: 0;
+  font-size: 24px;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+}
+
+.patient-top p {
+  margin: 2px 0 0;
+  font-size: 14px;
+  color: var(--auth-muted);
+}
+
+.patient-page .auth-button.patient-add {
+  width: auto;
+  margin-top: 0;
+  height: 52px;
+  padding: 0 20px;
+  flex-shrink: 0;
+  font-size: 15px;
+}
+
+.patient-add-form,
+.patient-rename {
+  display: flex;
+  flex-direction: column;
+}
+
+.patient-add-row {
+  display: flex;
+  gap: 10px;
+}
+
+.patient-add-row .auth-field {
+  flex: 1;
+  min-width: 0;
+}
+
+.patient-page .patient-field-error {
+  margin-top: 8px;
+}
+
+@media (max-width: 480px) {
+  .patient-add-row {
+    flex-direction: column;
+  }
+
+  .patient-page .auth-button.patient-add {
+    width: 100%;
+  }
+}
+
+.patient-page .auth-error,
+.patient-page .profile-success {
+  margin: 0;
+}
+
+.patient-empty {
+  text-align: center;
+  color: var(--auth-accent);
+  padding: 32px 20px;
+}
+
+.patient-empty h2 {
+  margin: 8px 0 4px;
+  font-size: 17px;
+  font-weight: 600;
+  color: var(--auth-ink);
+}
+
+.patient-empty p {
+  margin: 0;
+  font-size: 14px;
+  color: var(--auth-muted);
+}
+
+/* patient-card is already used on the dashboard */
+.profile-card.patient-item {
+  padding: 0;
+  overflow: hidden;
+  scroll-margin-top: 130px; /* space for the navbar */
+}
+
+.patient-row {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 16px 20px;
+  border: 0;
+  background: none;
+  font: inherit;
+  color: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+
+.patient-row:hover {
+  background: var(--auth-panel);
+}
+
+.patient-row:focus-visible {
+  outline: 2px solid var(--auth-accent);
+  outline-offset: -2px;
+}
+
+.profile-avatar.patient-avatar {
+  width: 44px;
+  height: 44px;
+  font-size: 15px;
+}
+
+.patient-row-text {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+}
+
+.patient-row-text strong {
+  font-size: 16px;
+  font-weight: 600;
+}
+
+.patient-row-text span {
+  font-size: 14px;
+  color: var(--auth-muted);
+}
+
+.patient-chevron {
+  font-size: 24px;
+  line-height: 1;
+  color: var(--auth-muted);
+  transition: transform 0.15s ease;
+}
+
+.patient-chevron-open {
+  transform: rotate(90deg);
+}
+
+.patient-details {
+  display: flex;
+  flex-direction: column;
+  padding: 4px 20px 20px;
+  border-top: 1px solid var(--auth-divider);
+}
+
+.patient-label {
+  margin: 14px 0 6px;
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--auth-muted);
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+}
+
+.patient-label-spaced {
+  margin-top: 22px;
+}
+
+.patient-id-row {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 10px 12px;
+  background: var(--auth-panel);
+  border-radius: 10px;
+}
+
+.patient-id-row code {
+  flex: 1;
+  min-width: 0;
+  font-size: 13px;
+  overflow-wrap: anywhere;
+}
+
+.patient-link {
+  border: 0;
+  background: none;
+  padding: 4px 2px;
+  font: inherit;
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--auth-accent);
+  cursor: pointer;
+}
+
+.patient-sessions {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.patient-sessions li {
+  display: grid;
+  grid-template-columns: 110px minmax(0, 1fr) auto;
+  gap: 12px;
+  align-items: baseline;
+  padding: 10px 0;
+  border-bottom: 1px solid var(--auth-divider);
+  font-size: 14px;
+}
+
+.patient-sessions li:last-child {
+  border-bottom: 0;
+}
+
+.patient-session-date {
+  color: var(--auth-muted);
+}
+
+.patient-session-therapy {
+  font-weight: 500;
+  overflow-wrap: anywhere;
+}
+
+.patient-session-metric {
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+
+@media (max-width: 480px) {
+  .patient-sessions li {
+    grid-template-columns: minmax(0, 1fr) auto;
+  }
+
+  .patient-session-date {
+    grid-column: 1 / -1;
+  }
+}
+
+.progress {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.progress-picker {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-size: 14px;
+  color: var(--auth-muted);
+}
+
+.progress-picker select {
+  height: 36px;
+  padding: 0 10px;
+  border: 1px solid var(--auth-border);
+  border-radius: 8px;
+  background: #fff;
+  font: inherit;
+  font-size: 14px;
+  color: var(--auth-ink);
+}
+
+.progress-picker select:focus-visible {
+  outline: 2px solid var(--auth-accent);
+  outline-offset: 1px;
+}
+
+.progress-therapy {
+  margin: 0;
+  font-size: 14px;
+  font-weight: 500;
+}
+
+.progress-stats {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 10px;
+}
+
+.progress-stat {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  padding: 10px 12px;
+  background: var(--auth-panel);
+  border-radius: 10px;
+}
+
+.progress-stat span {
+  font-size: 13px;
+  color: var(--auth-muted);
+}
+
+.progress-stat strong {
+  font-size: 18px;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  overflow-wrap: anywhere;
+}
+
+.progress-up {
+  color: var(--auth-success);
+}
+
+.progress-down {
+  color: var(--auth-danger);
+}
+
+.progress-chart {
+  width: 100%;
+  min-width: 0;
+}
+
+.progress-tooltip {
+  display: flex;
+  flex-direction: column;
+  padding: 6px 10px;
+  background: #fff;
+  border: 1px solid var(--auth-divider);
+  border-radius: 8px;
+  font-size: 13px;
+}
+
+.progress-tooltip span {
+  color: var(--auth-muted);
+}
+
+@media (max-width: 480px) {
+  .progress-stat strong {
+    font-size: 16px;
+  }
+}
+
+.patient-delete-link {
+  align-self: center;
+  margin-top: 14px;
+  color: var(--auth-danger);
+}
+
+.patient-delete-confirm {
+  margin-top: 16px;
+  padding: 14px 16px;
+  border: 1px solid var(--auth-danger);
+  border-radius: 12px;
+  background: #FEF3F2;
+}
+
+.patient-delete-confirm p {
+  margin: 0;
+  font-size: 14px;
+  color: var(--auth-ink);
+}
+
+.patient-delete-confirm .auth-error {
+  margin-top: 8px;
+}
+
+.patient-delete-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 10px;
+  margin-top: 12px;
+}
+
+.patient-page .auth-button.patient-delete-button {
+  background: var(--auth-danger);
+}
+
+.patient-page .auth-button.patient-delete-button:hover {
+  background: #912018;
+}
+
+@media (max-width: 480px) {
+  .patient-delete-actions {
+    flex-direction: column-reverse;
+  }
+}

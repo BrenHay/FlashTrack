@@ -8,7 +8,7 @@ export function ResetPassword()
 {
     const navigate = useNavigate()
 
-    const [ready, setReady] = useState(undefined) // undefined = still checking
+    const [ready, setReady] = useState(undefined) // undefined while checking
     const [password, setPassword] = useState("")
     const [confirm, setConfirm] = useState("")
     const [showPassword, setShowPassword] = useState(false)
@@ -57,7 +57,7 @@ export function ResetPassword()
                 <div className="auth-icon-tile"><LockIcon size={26}/></div>
                 <h1>Set a new password</h1>
 
-                {ready === undefined && <p className="auth-subtitle">Checking your reset link…</p>}
+                {ready === undefined && <p className="auth-subtitle">Checking your reset link...</p>}
 
                 {ready === false && (
                     <>
@@ -121,7 +121,7 @@ export function ResetPassword()
                         {error && <p className="auth-error">{error}</p>}
 
                         <button type="submit" className="auth-button" disabled={loading}>
-                            {loading ? "Saving…" : "Save new password"}
+                            {loading ? "Saving..." : "Save new password"}
                         </button>
                     </form>
                 )}

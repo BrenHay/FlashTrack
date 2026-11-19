@@ -112,7 +112,7 @@ export function Login()
                     {errors.form && <p className="auth-error auth-error-form" role="alert">{errors.form}</p>}
 
                     <button type="submit" className="auth-button" disabled={loading}>
-                        {loading ? "Signing in…" : "Sign in"}
+                        {loading ? "Signing in..." : "Sign in"}
                     </button>
 
                     <div className="auth-footer">

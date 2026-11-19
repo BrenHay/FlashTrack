@@ -1,4 +1,4 @@
-import { useState } from "react"
+import { useState, useEffect } from "react"
 import { supabase } from "../utils/supabase";
 import { BsPencil } from "react-icons/bs";
 
@@ -11,6 +11,25 @@ export function Therapy()
     const [metric, setMetric] = useState("");
     const [statusMessage, setStatusMessage] = useState("");
     const [statusType, setStatusType] = useState("");
+    const [therapies, setTherapies] = useState([]);
+
+    // Gets every therapy from the "therapy" table so you can see what already exists
+    const getTherapies = async () => {
+        const { data, error } = await supabase
+            .from("therapy")
+            .select("therapy_id, therapy_name, description, therapy_metric_name")
+            .order("therapy_name");
+
+        if (error) {
+            console.error("Error fetching therapies: ", error.message);
+            return;
+        }
+        setTherapies(data);
+    }
+
+    useEffect(() => {
+        getTherapies();
+    }, []);
 
     //Inserts therapy into the "therapy" table
     const insertTherapy = async() =>{
@@ -34,6 +53,11 @@ export function Therapy()
             console.log("Successfully created therapy")
             setStatusMessage("Successfully created therapy!")
             setStatusType("success");
+            // Empty the form for the next one and refresh the list below
+            setName("");
+            setDescription("");
+            setMetric("");
+            getTherapies();
         }
     }
 
@@ -82,7 +106,26 @@ export function Therapy()
                         </p>
                     )}
                 </div>
+
+                <div className="therapy-card">
+                    <h2 className="therapy-list-title">Existing Therapies ({therapies.length})</h2>
+                    {therapies.length === 0 ? (
+                        <p className="therapy-list-empty">No therapies yet. Create one above!</p>
+                    ) : (
+                        <ul className="therapy-list">
+                            {therapies.map((therapy) => (
+                                <li key={therapy.therapy_id}>
+                                    <div>
+                                        <strong>{therapy.therapy_name}</strong>
+                                        <p>{therapy.description}</p>
+                                    </div>
+                                    <span className="therapy-list-metric">{therapy.therapy_metric_name}</span>
+                                </li>
+                            ))}
+                        </ul>
+                    )}
+                </div>
             </div>
         </div>
-    )   
+    )
 }
