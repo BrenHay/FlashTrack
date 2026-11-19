@@ -11,8 +11,7 @@ import "./patient.css"
 const shortId = (id) => id.slice(0, 8)
 const displayName = (p) => p.profile_name?.trim() || `Patient ${shortId(p.patient_id)}`
 
-const initials = (p) =>
-{
+const initials = (p) => {
     const name = p.profile_name?.trim()
     if (!name) return p.patient_id.slice(0, 2).toUpperCase()
     const words = name.split(/\s+/)
@@ -20,8 +19,7 @@ const initials = (p) =>
 }
 
 // sort A to Z, patients with no name go last
-const byName = (a, b) =>
-{
+const byName = (a, b) => {
     const an = a.profile_name?.trim(), bn = b.profile_name?.trim()
     if (an && bn) return an.localeCompare(bn, undefined, { sensitivity: "base" })
     if (an) return -1
@@ -29,8 +27,7 @@ const byName = (a, b) =>
     return a.patient_id.localeCompare(b.patient_id)
 }
 
-const formatDate = (value) =>
-{
+const formatDate = (value) => {
     // dates come in as YYYY-MM-DD, doing it this way stops it showing the day before
     const [y, m, d] = String(value).split("-").map(Number)
     const date = y && m && d ? new Date(y, m - 1, d) : new Date(value)
@@ -39,8 +36,7 @@ const formatDate = (value) =>
 
 const newestFirst = (a, b) => String(b.date).localeCompare(String(a.date))
 
-export function Patient()
-{
+export function Patient() {
     const navigate = useNavigate()
     const [searchParams, setSearchParams] = useSearchParams()
     const addInputRef = useRef(null)
@@ -57,15 +53,15 @@ export function Patient()
     const [rename, setRename] = useState({})
     const [confirmDelete, setConfirmDelete] = useState({})
 
-    async function loadPatients(id)
-    {
+    const [detailDisplay, setDetailDisplay] = useState("details");
+
+    async function loadPatients(id) {
         const { data, error } = await supabase
             .from("patient_profile")
             .select("patient_id, profile_name, session(session_id, date, therapy_metric_measurement, therapy(therapy_name, therapy_metric_name))")
             .eq("therapist_id", id)
 
-        if (error)
-        {
+        if (error) {
             console.error("Error loading patients:", error.message)
             setLoadError("Couldn't load your patients. Try refreshing the page.")
             setPatients([])
@@ -77,8 +73,7 @@ export function Patient()
     }
 
     useEffect(() => {
-        async function load()
-        {
+        async function load() {
             const { data } = await supabase.auth.getUser()
             if (!data.user) return
             setUserId(data.user.id)
@@ -94,8 +89,7 @@ export function Patient()
         if (patients === null || searchParams.size === 0) return
 
         const patient = patients.find((p) => p.patient_id === searchParams.get("open"))
-        if (patient)
-        {
+        if (patient) {
             setOpenId(patient.patient_id)
             setRename({ id: patient.patient_id, value: patient.profile_name || "" })
             setConfirmDelete(searchParams.get("remove") ? { id: patient.patient_id } : {})
@@ -106,8 +100,7 @@ export function Patient()
         setSearchParams({}, { replace: true })
     }, [patients, searchParams, setSearchParams])
 
-    async function handleAddPatient(e)
-    {
+    async function handleAddPatient(e) {
         e.preventDefault()
         setStatus({})
 
@@ -123,8 +116,7 @@ export function Patient()
 
         setAdding(false)
 
-        if (error)
-        {
+        if (error) {
             console.error("Error adding patient:", error.message)
             return setStatus({ error: "Couldn't add the patient. Try again." })
         }
@@ -136,15 +128,13 @@ export function Patient()
         loadPatients(userId)
     }
 
-    function toggleOpen(p, open)
-    {
+    function toggleOpen(p, open) {
         setOpenId(open ? null : p.patient_id)
         setRename(open ? {} : { id: p.patient_id, value: p.profile_name || "" })
         setConfirmDelete({})
     }
 
-    async function handleDelete(p)
-    {
+    async function handleDelete(p) {
         setConfirmDelete({ id: p.patient_id, deleting: true })
         setStatus({})
 
@@ -155,8 +145,7 @@ export function Patient()
             .eq("patient_id", p.patient_id)
             .select("patient_id")
 
-        if (error || !data?.length)
-        {
+        if (error || !data?.length) {
             if (error) console.error("Error deleting patient:", error.message)
             return setConfirmDelete({ id: p.patient_id, error: "Couldn't delete this patient. Try again." })
         }
@@ -168,8 +157,7 @@ export function Patient()
         loadPatients(userId)
     }
 
-    async function handleRename(e, p)
-    {
+    async function handleRename(e, p) {
         e.preventDefault()
 
         const name = rename.value.trim()
@@ -183,8 +171,7 @@ export function Patient()
             .update({ profile_name: name })
             .eq("patient_id", p.patient_id)
 
-        if (error)
-        {
+        if (error) {
             console.error("Error renaming patient:", error.message)
             return setRename({ ...rename, saving: false, error: "Couldn't save the name. Try again." })
         }
@@ -193,23 +180,20 @@ export function Patient()
         loadPatients(userId)
     }
 
-    async function handleCopy(id)
-    {
-        try
-        {
+    async function handleCopy(id) {
+        try {
             await navigator.clipboard.writeText(id)
             setCopiedId(id)
             setTimeout(() => setCopiedId((current) => (current === id ? null : current)), 2000)
         }
-        catch
-        {
+        catch {
             setStatus({ error: "Couldn't copy. Select the ID and copy it yourself." })
         }
     }
 
     if (patients === null) return <div className="profile"><p className="profile-loading">Loading your patients...</p></div>
 
-    return(
+    return (
         <div className="profile patient-page">
             <header className="patient-top">
                 <h1>Patients</h1>
@@ -245,7 +229,7 @@ export function Patient()
 
             {patients.length === 0 && !loadError && (
                 <section className="profile-card patient-empty">
-                    <UserIcon size={28}/>
+                    <UserIcon size={28} />
                     <h2>No patients yet</h2>
                     <p>Type a name above to add your first patient.</p>
                 </section>
@@ -255,7 +239,7 @@ export function Patient()
                 const open = openId === p.patient_id
                 const last = p.session[0]
 
-                return(
+                return (
                     <section key={p.patient_id} id={`patient-${p.patient_id}`} className="profile-card patient-item">
                         <button
                             type="button"
@@ -276,7 +260,15 @@ export function Patient()
 
                         {open && (
                             <div className="patient-details">
-                                <form className="patient-rename" onSubmit={(e) => handleRename(e, p)} noValidate>
+                                <button type="button" className="nav-signout">
+                                    Details
+                                </button>
+                                <button type="button" className="nav-signout">
+                                    Comments
+                                </button>
+                                {detailDisplay === "details" && (
+                                    <>
+                                    <form className="patient-rename" onSubmit={(e) => handleRename(e, p)} noValidate>
                                     <label htmlFor={`name-${p.patient_id}`} className="patient-label">Name</label>
                                     <div className="patient-add-row">
                                         <div className={"auth-field" + (rename.error ? " auth-field-error" : "")}>
@@ -298,7 +290,6 @@ export function Patient()
                                     {rename.error && <p id={`name-error-${p.patient_id}`} className="auth-error patient-field-error">{rename.error}</p>}
                                     {rename.saved && <p className="profile-success patient-field-error" role="status">Name saved</p>}
                                 </form>
-
                                 <p className="patient-label patient-label-spaced">Patient ID</p>
                                 <div className="patient-id-row">
                                     <code>{p.patient_id}</code>
@@ -306,14 +297,12 @@ export function Patient()
                                         {copiedId === p.patient_id ? "Copied" : "Copy"}
                                     </button>
                                 </div>
-
                                 {p.session.length > 0 && (
                                     <>
                                         <p className="patient-label patient-label-spaced">Progress</p>
-                                        <ProgressChart sessions={p.session}/>
+                                        <ProgressChart sessions={p.session} />
                                     </>
                                 )}
-
                                 <p className="patient-label patient-label-spaced">Sessions</p>
                                 {p.session.length === 0 ? (
                                     <p className="profile-hint">No sessions yet.</p>
@@ -359,6 +348,8 @@ export function Patient()
                                         Delete patient
                                     </button>
                                 )}
+                                </>
+                                )}       
                             </div>
                         )}
                     </section>
