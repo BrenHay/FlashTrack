@@ -54,6 +54,10 @@ export function Patient() {
     const [confirmDelete, setConfirmDelete] = useState({})
 
     const [detailDisplay, setDetailDisplay] = useState("details");
+    const [comments, setComments] = useState([{ user: "", comment: "", date: "" }]);
+    const [comment, setComment] = useState("");
+    const [sendStatus, setSendStatus] = useState("");
+    const [sendStatusMessage, setSendStatusMessage] = useState("");
 
     async function loadPatients(id) {
         const { data, error } = await supabase
@@ -70,6 +74,50 @@ export function Patient() {
 
         setLoadError("")
         setPatients(data.map((p) => ({ ...p, session: [...(p.session || [])].sort(newestFirst) })).sort(byName))
+    }
+
+    async function loadComments(id) {
+        const { data, error } = await supabase
+            .from("comments")
+            .select("*")
+            .eq("patient_id", id);
+
+        if (error) {
+            console.error("Error loading patients:", error.message);
+            setComments([]);
+        }
+        setComments(data.map((c) => ({ user: c.user_id, comment: c.comment, date: new Date(c.created_at).toLocaleString() })));
+        console.log(data);
+    }
+
+    async function sendComment(id) {
+        if (comment === "") {
+            setSendStatus("error");
+            setSendStatusMessage("Comment field is empty, please input some text and try again");
+            return;
+        }
+        const { data } = await supabase.auth.getUser()
+        if (!data.user) return
+        setUserId(data.user.id)
+        loadPatients(data.user.id)
+        var value = { user_id: data.user.id, comment: comment, patient_id: id }
+        console.log(value);
+        const { error } = await supabase
+            .from("comments")
+            .insert(value)
+
+        if (error) {
+            console.error("Failed to send comment:", error.message);
+            setSendStatus("error");
+            setSendStatusMessage("Failed to send comment, please try again.");
+        }
+        else {
+            console.log("Sent comment successfully");
+            setSendStatus("success");
+            setSendStatusMessage("Sent comment successfully!");
+            loadComments();
+            setComment("");
+        }
     }
 
     useEffect(() => {
@@ -260,96 +308,120 @@ export function Patient() {
 
                         {open && (
                             <div className="patient-details">
-                                <button type="button" className="nav-signout">
+                                <button type="button" className="nav-signout" onClick={() => setDetailDisplay("details")}>
                                     Details
                                 </button>
-                                <button type="button" className="nav-signout">
+                                <button type="button" className="nav-signout" onClick={() => {
+                                    setDetailDisplay("comments");
+                                    loadComments(p.patient_id);
+                                }}>
                                     Comments
                                 </button>
                                 {detailDisplay === "details" && (
                                     <>
-                                    <form className="patient-rename" onSubmit={(e) => handleRename(e, p)} noValidate>
-                                    <label htmlFor={`name-${p.patient_id}`} className="patient-label">Name</label>
-                                    <div className="patient-add-row">
-                                        <div className={"auth-field" + (rename.error ? " auth-field-error" : "")}>
-                                            <input
-                                                id={`name-${p.patient_id}`}
-                                                type="text"
-                                                autoComplete="off"
-                                                placeholder="Add this patient's name"
-                                                value={rename.id === p.patient_id ? rename.value : ""}
-                                                aria-invalid={Boolean(rename.error)}
-                                                aria-describedby={rename.error ? `name-error-${p.patient_id}` : undefined}
-                                                onChange={(e) => setRename({ id: p.patient_id, value: e.target.value })}
-                                            />
+                                        <form className="patient-rename" onSubmit={(e) => handleRename(e, p)} noValidate>
+                                            <label htmlFor={`name-${p.patient_id}`} className="patient-label">Name</label>
+                                            <div className="patient-add-row">
+                                                <div className={"auth-field" + (rename.error ? " auth-field-error" : "")}>
+                                                    <input
+                                                        id={`name-${p.patient_id}`}
+                                                        type="text"
+                                                        autoComplete="off"
+                                                        placeholder="Add this patient's name"
+                                                        value={rename.id === p.patient_id ? rename.value : ""}
+                                                        aria-invalid={Boolean(rename.error)}
+                                                        aria-describedby={rename.error ? `name-error-${p.patient_id}` : undefined}
+                                                        onChange={(e) => setRename({ id: p.patient_id, value: e.target.value })}
+                                                    />
+                                                </div>
+                                                <button type="submit" className="auth-button auth-button-secondary patient-add" disabled={rename.saving}>
+                                                    {rename.saving ? "Saving..." : "Save"}
+                                                </button>
+                                            </div>
+                                            {rename.error && <p id={`name-error-${p.patient_id}`} className="auth-error patient-field-error">{rename.error}</p>}
+                                            {rename.saved && <p className="profile-success patient-field-error" role="status">Name saved</p>}
+                                        </form>
+                                        <p className="patient-label patient-label-spaced">Patient ID</p>
+                                        <div className="patient-id-row">
+                                            <code>{p.patient_id}</code>
+                                            <button type="button" className="patient-link" onClick={() => handleCopy(p.patient_id)}>
+                                                {copiedId === p.patient_id ? "Copied" : "Copy"}
+                                            </button>
                                         </div>
-                                        <button type="submit" className="auth-button auth-button-secondary patient-add" disabled={rename.saving}>
-                                            {rename.saving ? "Saving..." : "Save"}
+                                        {p.session.length > 0 && (
+                                            <>
+                                                <p className="patient-label patient-label-spaced">Progress</p>
+                                                <ProgressChart sessions={p.session} />
+                                            </>
+                                        )}
+                                        <p className="patient-label patient-label-spaced">Sessions</p>
+                                        {p.session.length === 0 ? (
+                                            <p className="profile-hint">No sessions yet.</p>
+                                        ) : (
+                                            <ul className="patient-sessions">
+                                                {p.session.map((s) => (
+                                                    <li key={s.session_id}>
+                                                        <span className="patient-session-date">{formatDate(s.date)}</span>
+                                                        <span className="patient-session-therapy">{s.therapy?.therapy_name || "Unknown therapy"}</span>
+                                                        <span className="patient-session-metric">
+                                                            {s.therapy_metric_measurement}
+                                                            {s.therapy?.therapy_metric_name && ` ${s.therapy.therapy_metric_name}`}
+                                                        </span>
+                                                    </li>
+                                                ))}
+                                            </ul>
+                                        )}
+
+                                        <button type="button" className="auth-button auth-button-secondary profile-button" onClick={() => navigate(`/session?patient=${p.patient_id}`)}>
+                                            Create a session
                                         </button>
-                                    </div>
-                                    {rename.error && <p id={`name-error-${p.patient_id}`} className="auth-error patient-field-error">{rename.error}</p>}
-                                    {rename.saved && <p className="profile-success patient-field-error" role="status">Name saved</p>}
-                                </form>
-                                <p className="patient-label patient-label-spaced">Patient ID</p>
-                                <div className="patient-id-row">
-                                    <code>{p.patient_id}</code>
-                                    <button type="button" className="patient-link" onClick={() => handleCopy(p.patient_id)}>
-                                        {copiedId === p.patient_id ? "Copied" : "Copy"}
-                                    </button>
-                                </div>
-                                {p.session.length > 0 && (
-                                    <>
-                                        <p className="patient-label patient-label-spaced">Progress</p>
-                                        <ProgressChart sessions={p.session} />
+
+                                        {confirmDelete.id === p.patient_id ? (
+                                            <div className="patient-delete-confirm" role="alertdialog" aria-labelledby={`delete-title-${p.patient_id}`}>
+                                                <p id={`delete-title-${p.patient_id}`}>
+                                                    <strong>Delete {displayName(p)}?</strong>{" "}
+                                                    {p.session.length === 0
+                                                        ? "This can't be undone."
+                                                        : `This also deletes their ${p.session.length === 1 ? "1 session" : `${p.session.length} sessions`} and can't be undone.`}
+                                                </p>
+                                                {confirmDelete.error && <p className="auth-error">{confirmDelete.error}</p>}
+                                                <div className="patient-delete-actions">
+                                                    <button type="button" className="auth-button auth-button-secondary patient-add" onClick={() => setConfirmDelete({})} disabled={confirmDelete.deleting}>
+                                                        Cancel
+                                                    </button>
+                                                    <button type="button" className="auth-button patient-add patient-delete-button" onClick={() => handleDelete(p)} disabled={confirmDelete.deleting}>
+                                                        {confirmDelete.deleting ? "Deleting..." : "Delete"}
+                                                    </button>
+                                                </div>
+                                            </div>
+                                        ) : (
+                                            <button type="button" className="patient-link patient-delete-link" onClick={() => setConfirmDelete({ id: p.patient_id })}>
+                                                Delete patient
+                                            </button>
+                                        )}
                                     </>
                                 )}
-                                <p className="patient-label patient-label-spaced">Sessions</p>
-                                {p.session.length === 0 ? (
-                                    <p className="profile-hint">No sessions yet.</p>
-                                ) : (
-                                    <ul className="patient-sessions">
-                                        {p.session.map((s) => (
-                                            <li key={s.session_id}>
-                                                <span className="patient-session-date">{formatDate(s.date)}</span>
-                                                <span className="patient-session-therapy">{s.therapy?.therapy_name || "Unknown therapy"}</span>
-                                                <span className="patient-session-metric">
-                                                    {s.therapy_metric_measurement}
-                                                    {s.therapy?.therapy_metric_name && ` ${s.therapy.therapy_metric_name}`}
-                                                </span>
-                                            </li>
+                                {detailDisplay === "comments" && (
+                                    <>
+                                        {comments.map((c, index) => (
+                                            <div key={index}>
+                                                {c.comment}
+                                                <p>sent by: {c.user}</p>
+                                                <p>at: {c.date}</p>
+                                            </div>
                                         ))}
-                                    </ul>
+                                        <textarea id="comment" placeholder="Comment..." type="text" onChange={(e) => { setComment(e.target.value) }}></textarea>
+                                        <button onClick={(() => sendComment(p.patient_id))}>Send</button>
+                                        {sendStatusMessage && (
+                                            <>
+                                                <p className={`status-message ${sendStatus}`}>
+                                                    {sendStatusMessage}
+                                                </p>
+                                            </>
+                                        )}
+                                    </>
                                 )}
 
-                                <button type="button" className="auth-button auth-button-secondary profile-button" onClick={() => navigate(`/session?patient=${p.patient_id}`)}>
-                                    Create a session
-                                </button>
-
-                                {confirmDelete.id === p.patient_id ? (
-                                    <div className="patient-delete-confirm" role="alertdialog" aria-labelledby={`delete-title-${p.patient_id}`}>
-                                        <p id={`delete-title-${p.patient_id}`}>
-                                            <strong>Delete {displayName(p)}?</strong>{" "}
-                                            {p.session.length === 0
-                                                ? "This can't be undone."
-                                                : `This also deletes their ${p.session.length === 1 ? "1 session" : `${p.session.length} sessions`} and can't be undone.`}
-                                        </p>
-                                        {confirmDelete.error && <p className="auth-error">{confirmDelete.error}</p>}
-                                        <div className="patient-delete-actions">
-                                            <button type="button" className="auth-button auth-button-secondary patient-add" onClick={() => setConfirmDelete({})} disabled={confirmDelete.deleting}>
-                                                Cancel
-                                            </button>
-                                            <button type="button" className="auth-button patient-add patient-delete-button" onClick={() => handleDelete(p)} disabled={confirmDelete.deleting}>
-                                                {confirmDelete.deleting ? "Deleting..." : "Delete"}
-                                            </button>
-                                        </div>
-                                    </div>
-                                ) : (
-                                    <button type="button" className="patient-link patient-delete-link" onClick={() => setConfirmDelete({ id: p.patient_id })}>
-                                        Delete patient
-                                    </button>
-                                )}
-                                </>
-                                )}       
                             </div>
                         )}
                     </section>

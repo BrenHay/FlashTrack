@@ -27,31 +27,6 @@ export function Session() {
 
     const [therapyList, setTherapyList] = useState([{ id: crypto.randomUUID(), therapy: "", measurement: 0.0 }]);
 
-    //Inserts therapy into the "session" table
-    // const insertTherapy = async() =>{
-    //     // First checks for any empty fields and displays it
-    //     if(metric === "" || description === "" || name === ""){
-    //         setStatusMessage("One or more fields are empty, please fill them out then try again.")
-    //         setStatusType("error");
-    //         return;
-    //     }
-    //     // Then attempts to insert into table
-    //     const { error } = await supabase.from('therapy')
-    //     .insert({therapy_metric_name: metric, therapy_name: name, description: description})
-    //     // If there was an error, then write to console and show an error message on the site
-    //     if(error){
-    //         console.error("Error creating therapy: ", error.message)
-    //         setStatusMessage("An Error occured creating therapy...")
-    //         setStatusType("error");
-    //     }
-    //     // Else, display success
-    //     else{
-    //         console.log("Successfully created therapy")
-    //         setStatusMessage("Successfully created therapy!")
-    //         setStatusType("success");
-    //     }
-    // }
-
     // Gets the therapies from the "therapy" table, and then format them into options
 
     // For testing using this UID: 5a2854e9-c490-40b5-99f8-c0c1c96be5fc

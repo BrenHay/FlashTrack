@@ -368,6 +368,14 @@
   background: #912018;
 }
 
+.status-message.success {
+  color: green !important;
+}
+
+.status-message.error {
+  color: red !important;
+}
+
 @media (max-width: 480px) {
   .patient-delete-actions {
     flex-direction: column-reverse;
