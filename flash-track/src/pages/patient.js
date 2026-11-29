@@ -78,6 +78,7 @@ export function Patient() {
         setPatients(data.map((p) => ({ ...p, session: [...(p.session || [])].sort(newestFirst) })).sort(byName))
     }
 
+    // We pass in the patient so we can get their name and patient_id
     async function loadComments(patient) {
         var id = patient.patient_id;
         const { data, error } = await supabase
@@ -89,6 +90,7 @@ export function Patient() {
             console.error("Error loading patients:", error.message);
             setComments([]);
         }
+        // Then when mapping the data, check the ID and either have it be "You" or the patients name
         setComments(data.map((c) => ({ user: c.user_id === userId ? "You" : displayName(patient),
              comment: c.comment, date: new Date(c.created_at).toLocaleString() })));
         console.log(data);
@@ -96,17 +98,16 @@ export function Patient() {
 
     async function sendComment(patient) {
         var id = patient.patient_id;
+        console.log(patient);
+        // Quick check to see if the comment field is empty
         if (comment === "") {
             setSendStatus("error");
             setSendStatusMessage("Comment field is empty, please input some text and try again");
             return;
         }
-        const { data } = await supabase.auth.getUser()
-        if (!data.user) return
-        setUserId(data.user.id)
-        loadPatients(data.user.id)
-        var value = { user_id: data.user.id, comment: comment, patient_id: id }
-        console.log(value);
+        // Fill in data for comments
+        var value = { user_id: userId, comment: comment, patient_id: id }
+        // Then insert
         const { error } = await supabase
             .from("comments")
             .insert(value)
@@ -136,6 +137,7 @@ export function Patient() {
         load()
     }, [])
 
+    // This is used to scroll to the bottom of the comments when "Comments" is selected
     useEffect(() => {
         commentsEndRef.current?.scrollIntoView({ behavior: "smooth" });
     }, [comments]);
@@ -438,8 +440,9 @@ export function Patient() {
                                             <textarea id="comment"
                                                 placeholder="Comment..."
                                                 type="text"
+                                                value={comment}
                                                 onChange={(e) => { setComment(e.target.value) }}></textarea>
-                                            <button onClick={(() => sendComment(p.patient_id))}>Send
+                                            <button onClick={(() => sendComment(p))}>Send
                                                 <BsPencil style={{ color: 'white', fontSize: '20px', marginLeft: '5px' }} />
                                             </button>
                                         </div>
