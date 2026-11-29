@@ -3,6 +3,7 @@ import { useNavigate, useSearchParams } from "react-router-dom"
 import { supabase } from "../utils/supabase"
 import { UserIcon } from "../components/AuthIcons"
 import { ProgressChart } from "../components/ProgressChart"
+import { BsPencil } from "react-icons/bs";
 import "./login.css"
 import "./profile.css"
 import "./patient.css"
@@ -58,6 +59,7 @@ export function Patient() {
     const [comment, setComment] = useState("");
     const [sendStatus, setSendStatus] = useState("");
     const [sendStatusMessage, setSendStatusMessage] = useState("");
+    const commentsEndRef = useRef(null);
 
     async function loadPatients(id) {
         const { data, error } = await supabase
@@ -76,7 +78,8 @@ export function Patient() {
         setPatients(data.map((p) => ({ ...p, session: [...(p.session || [])].sort(newestFirst) })).sort(byName))
     }
 
-    async function loadComments(id) {
+    async function loadComments(patient) {
+        var id = patient.patient_id;
         const { data, error } = await supabase
             .from("comments")
             .select("*")
@@ -86,11 +89,13 @@ export function Patient() {
             console.error("Error loading patients:", error.message);
             setComments([]);
         }
-        setComments(data.map((c) => ({ user: c.user_id, comment: c.comment, date: new Date(c.created_at).toLocaleString() })));
+        setComments(data.map((c) => ({ user: c.user_id === userId ? "You" : displayName(patient),
+             comment: c.comment, date: new Date(c.created_at).toLocaleString() })));
         console.log(data);
     }
 
-    async function sendComment(id) {
+    async function sendComment(patient) {
+        var id = patient.patient_id;
         if (comment === "") {
             setSendStatus("error");
             setSendStatusMessage("Comment field is empty, please input some text and try again");
@@ -115,7 +120,7 @@ export function Patient() {
             console.log("Sent comment successfully");
             setSendStatus("success");
             setSendStatusMessage("Sent comment successfully!");
-            loadComments();
+            loadComments(patient);
             setComment("");
         }
     }
@@ -130,6 +135,10 @@ export function Patient() {
 
         load()
     }, [])
+
+    useEffect(() => {
+        commentsEndRef.current?.scrollIntoView({ behavior: "smooth" });
+    }, [comments]);
 
     // for the links from the dashboard (?open=id, &remove=1, ?add=1)
     // clear the url after so refreshing doesn't do it again
@@ -293,7 +302,7 @@ export function Patient() {
                             type="button"
                             className="patient-row"
                             aria-expanded={open}
-                            onClick={() => toggleOpen(p, open)}
+                            onClick={() => { toggleOpen(p, open); loadComments(p); }}
                         >
                             <span className="profile-avatar patient-avatar" aria-hidden="true">{initials(p)}</span>
                             <span className="patient-row-text">
@@ -308,15 +317,22 @@ export function Patient() {
 
                         {open && (
                             <div className="patient-details">
-                                <button type="button" className="nav-signout" onClick={() => setDetailDisplay("details")}>
-                                    Details
-                                </button>
-                                <button type="button" className="nav-signout" onClick={() => {
-                                    setDetailDisplay("comments");
-                                    loadComments(p.patient_id);
-                                }}>
-                                    Comments
-                                </button>
+                                <div className="detail-nav">
+                                    <button type="button"
+                                        className={`detail-nav ${detailDisplay === "details" ? "active" : ""}`}
+                                        onClick={() => setDetailDisplay("details")}>
+                                        Details
+                                    </button>
+                                    <button type="button"
+                                        className={`detail-nav ${detailDisplay === "comments" ? "active" : ""}`}
+                                        onClick={() => {
+                                            setDetailDisplay("comments");
+                                            loadComments(p);
+                                        }}>
+                                        Comments
+                                    </button>
+                                </div>
+
                                 {detailDisplay === "details" && (
                                     <>
                                         <form className="patient-rename" onSubmit={(e) => handleRename(e, p)} noValidate>
@@ -403,15 +419,30 @@ export function Patient() {
                                 )}
                                 {detailDisplay === "comments" && (
                                     <>
-                                        {comments.map((c, index) => (
-                                            <div key={index}>
-                                                {c.comment}
-                                                <p>sent by: {c.user}</p>
-                                                <p>at: {c.date}</p>
-                                            </div>
-                                        ))}
-                                        <textarea id="comment" placeholder="Comment..." type="text" onChange={(e) => { setComment(e.target.value) }}></textarea>
-                                        <button onClick={(() => sendComment(p.patient_id))}>Send</button>
+
+                                        <div className="comments-container">
+                                            {comments.map((c, index) => (
+                                                <div className="comment-card" key={index}>
+                                                    <div className="comment-content">
+                                                        {c.comment}
+                                                    </div>
+                                                    <p>
+                                                        From: <b className={`sent-by ${c.user === "You" ? "you" : ""}`}>{c.user}</b>
+                                                    </p>
+                                                    <p>{c.date}</p>
+                                                </div>
+                                            ))}
+                                            <div ref={commentsEndRef}></div>
+                                        </div>
+                                        <div className="send-comment">
+                                            <textarea id="comment"
+                                                placeholder="Comment..."
+                                                type="text"
+                                                onChange={(e) => { setComment(e.target.value) }}></textarea>
+                                            <button onClick={(() => sendComment(p.patient_id))}>Send
+                                                <BsPencil style={{ color: 'white', fontSize: '20px', marginLeft: '5px' }} />
+                                            </button>
+                                        </div>
                                         {sendStatusMessage && (
                                             <>
                                                 <p className={`status-message ${sendStatus}`}>
