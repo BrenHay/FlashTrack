@@ -1,0 +1,73 @@
+.patient-dashboard {
+    max-width: 960px;
+    gap: 20px;
+}
+
+.patient-dashboard .patient-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+}
+
+.patient-dashboard .patient-top p {
+  margin: 0;
+  padding: 8px 12px;
+  border-radius: 999px;
+  background: var(--auth-accent-soft);
+  color: var(--auth-accent);
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.patient-dashboard > .profile-card > h2 {
+    margin: 0 0 16px;
+    font-size: 19px;
+    font-weight: 600;
+}
+
+.patient-dashboard-sessions {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.patient-dashboard-session + .patient-dashboard-session {
+  border-top: 1px solid var(--auth-divider);
+}
+
+.patient-dashboard-session article {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 6px 16px;
+  align-items: baseline;
+  padding: 16px 0;
+}
+
+.patient-dashboard-session h2 {
+  margin: 0;
+  font-size: 16px;
+}
+
+.patient-dashboard-session p {
+  margin: 0;
+  font-size: 14px;
+}
+
+.patient-dashboard-session p:first-of-type {
+  color: var(--auth-muted);
+  white-space: nowrap;
+}
+
+.patient-dashboard-session p:last-of-type {
+  grid-column: 1 / -1;
+  padding: 10px 12px;
+  border-radius: 8px;
+  background: var(--auth-panel);
+}
+
+.patient-dashboard-empty {
+  margin: 0;
+  color: var(--auth-muted);
+  text-align: center;
+}

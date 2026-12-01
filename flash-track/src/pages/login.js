@@ -116,6 +116,9 @@ export function Login()
                     </button>
 
                     <div className="auth-footer">
+                        <p>Are you a patient?{" "}
+                            <Link to="/patient-login" className="auth-link">Log in here</Link>
+                        </p>
                         <p>Need an account? <a href={`mailto:${ADMIN_EMAIL}`} className="auth-link">Contact your administrator</a></p>
                         <p className="auth-footnote"><ShieldIcon/> Authorized users only</p>
                     </div>

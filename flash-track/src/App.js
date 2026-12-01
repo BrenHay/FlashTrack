@@ -9,8 +9,11 @@ import { Patient } from './pages/patient';
 import { Session } from './pages/session';
 import { Profile } from './pages/profile';
 import { Therapy } from './pages/therapy';
+import { PatientLogin } from './pages/patientLogin';
+import { PatientDashboard } from './pages/patientDashboard';
 
 import { Layout } from './layout';
+import { PatientLayout } from "./PatientLayout";
 import { ProtectedRoute } from './components/ProtectedRoute';
 
 // We wrap all the routes in another route for the Navbar, to add to the navbar you only need to edit
@@ -20,15 +23,20 @@ function App() {
     <Router>
       <Routes>
         <Route path="/" element={<Login/>}/>
+        <Route path="/patient-login" element={<PatientLogin/>}/>
         <Route path="/forgot-password" element={<ForgotPassword/>}/>
         <Route path="/reset-password" element={<ResetPassword/>}/>
         <Route element={<ProtectedRoute/>}>
           <Route element={<Layout/>}>
+            
             <Route path="/dashboard" element={<Dashboard/>}/>
             <Route path="/patient" element={<Patient/>}/>
             <Route path="/session" element={<Session/>}/>
             <Route path="/profile" element={<Profile/>}/>
             <Route path="/therapy" element={<Therapy/>}/>
+          </Route>
+          <Route element={<PatientLayout/>}>
+            <Route path="/patient-dashboard" element={<PatientDashboard/>}/>
           </Route>
         </Route>
       </Routes>
