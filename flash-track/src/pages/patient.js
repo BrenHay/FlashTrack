@@ -92,8 +92,10 @@ export function Patient() {
             return;
         }
         // Then when mapping the data, check the ID and either have it be "You" or the patients name
-        setComments(data.map((c) => ({ user: c.user_id === userId ? "You" : displayName(patient),
-             comment: c.comment, date: new Date(c.created_at).toLocaleString() })));
+        setComments(data.map((c) => ({
+            user: c.user_id === userId ? "You" : displayName(patient),
+            comment: c.comment, date: new Date(c.created_at).toLocaleString()
+        })));
         console.log(data);
     }
 
@@ -374,22 +376,24 @@ export function Patient() {
                                             </>
                                         )}
                                         <p className="patient-label patient-label-spaced">Sessions</p>
-                                        {p.session.length === 0 ? (
-                                            <p className="profile-hint">No sessions yet.</p>
-                                        ) : (
-                                            <ul className="patient-sessions">
-                                                {p.session.map((s) => (
-                                                    <li key={s.session_id}>
-                                                        <span className="patient-session-date">{formatDate(s.date)}</span>
-                                                        <span className="patient-session-therapy">{s.therapy?.therapy_name || "Unknown therapy"}</span>
-                                                        <span className="patient-session-metric">
-                                                            {s.therapy_metric_measurement}
-                                                            {s.therapy?.therapy_metric_name && ` ${s.therapy.therapy_metric_name}`}
-                                                        </span>
-                                                    </li>
-                                                ))}
-                                            </ul>
-                                        )}
+                                        <div className="scrollable-card">
+                                            {p.session.length === 0 ? (
+                                                <p className="profile-hint">No sessions yet.</p>
+                                            ) : (
+                                                <ul className="patient-sessions">
+                                                    {p.session.map((s) => (
+                                                        <li key={s.session_id}>
+                                                            <span className="patient-session-date">{formatDate(s.date)}</span>
+                                                            <span className="patient-session-therapy">{s.therapy?.therapy_name || "Unknown therapy"}</span>
+                                                            <span className="patient-session-metric">
+                                                                {s.therapy_metric_measurement}
+                                                                {s.therapy?.therapy_metric_name && ` ${s.therapy.therapy_metric_name}`}
+                                                            </span>
+                                                        </li>
+                                                    ))}
+                                                </ul>
+                                            )}
+                                        </div>
 
                                         <button type="button" className="auth-button auth-button-secondary profile-button" onClick={() => navigate(`/session?patient=${p.patient_id}`)}>
                                             Create a session

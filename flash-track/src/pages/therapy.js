@@ -109,6 +109,9 @@ export function Therapy()
 
                 <div className="therapy-card">
                     <h2 className="therapy-list-title">Existing Therapies ({therapies.length})</h2>
+                    <div className="scrollable-card">
+
+                    
                     {therapies.length === 0 ? (
                         <p className="therapy-list-empty">No therapies yet. Create one above!</p>
                     ) : (
@@ -124,6 +127,7 @@ export function Therapy()
                             ))}
                         </ul>
                     )}
+                    </div>
                 </div>
             </div>
         </div>
