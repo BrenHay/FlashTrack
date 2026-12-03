@@ -131,6 +131,12 @@ export function PatientLogin()
         setLoading(false)
     }
 
+    // text for the main button
+    let buttonText = "Sign in"
+    if (signingUp) buttonText = "Create account"
+    if (loading && signingUp) buttonText = "Creating account..."
+    if (loading && !signingUp) buttonText = "Signing in..."
+
     return(
         <div className="auth auth-split">
             <div className="auth-hero" style={{ backgroundImage: `url(${heroPhoto})` }}>
@@ -215,9 +221,7 @@ export function PatientLogin()
                     {errors.form && <p className="auth-error auth-error-form" role="alert">{errors.form}</p>}
 
                     <button type="submit" className="auth-button" disabled={loading}>
-                        {signingUp
-                            ? (loading ? "Creating account..." : "Create account")
-                            : (loading ? "Signing in..." : "Sign in")}
+                        {buttonText}
                     </button>
 
                     <div className="auth-footer">

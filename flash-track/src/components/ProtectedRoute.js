@@ -3,14 +3,10 @@ import { Navigate, Outlet } from "react-router-dom"
 import { supabase } from "../utils/supabase"
 
 // role is "therapist" or "patient"
-// therapists have a row in therapist_account, patients have a row in patient_login
-const ROLE_TABLE = { therapist: "therapist_account", patient: "patient_login" }
-const LOGIN_PAGE = { therapist: "/", patient: "/patient-login" }
-
 export function ProtectedRoute({ role })
 {
     const [session, setSession] = useState(undefined) // undefined while checking
-    const [allowed, setAllowed] = useState(undefined) // undefined while checking
+    const [allowed, setAllowed] = useState(false)
 
     useEffect(() => {
         supabase.auth.getSession().then(({ data }) => setSession(data.session))
@@ -22,26 +18,37 @@ export function ProtectedRoute({ role })
         return () => listener.subscription.unsubscribe()
     }, [])
 
-    // once we know who's logged in, check they have the right role for these pages
+    // check if the logged in user has the right role for these pages
     useEffect(() => {
-        if (!session) return
+        async function checkRole()
+        {
+            if (!session) return
 
-        setAllowed(undefined)
-        supabase
-            .from(ROLE_TABLE[role])
-            .select("user_id")
-            .eq("user_id", session.user.id)
-            .maybeSingle()
-            .then(({ data, error }) => {
-                // wrong role, sign them out so they land on the right login page
-                if (error || !data) supabase.auth.signOut()
-                else setAllowed(true)
-            })
+            // therapists are in therapist_account, patients are in patient_login
+            let table = "therapist_account"
+            if (role === "patient") table = "patient_login"
+
+            const { data } = await supabase
+                .from(table)
+                .select("user_id")
+                .eq("user_id", session.user.id)
+                .maybeSingle()
+
+            if (data) setAllowed(true)
+            else await supabase.auth.signOut() // wrong role, sign them out
+        }
+
+        setAllowed(false)
+        checkRole()
     }, [session, role])
 
     if (session === undefined) return null
 
-    if (!session) return <Navigate to={LOGIN_PAGE[role]} replace/>
+    if (!session)
+    {
+        if (role === "patient") return <Navigate to="/patient-login" replace/>
+        return <Navigate to="/" replace/>
+    }
 
     if (!allowed) return null
 

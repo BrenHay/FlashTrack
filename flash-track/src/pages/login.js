@@ -1,4 +1,4 @@
-import { useState } from "react"
+import { useEffect, useState } from "react"
 import { Link, useNavigate } from "react-router-dom"
 import { supabase, setRememberMe } from "../utils/supabase"
 import { Brand, LockIcon, MailIcon, ShieldIcon } from "../components/AuthIcons"
@@ -9,18 +9,6 @@ const ADMIN_EMAIL = "[ADMIN EMAIL]"
 
 export const isValidEmail = (email) => /^\S+@\S+\.\S+$/.test(email.trim())
 
-// when an email link (password reset) is expired or already used, supabase sends us back
-// with ?error_code=... in the url. show a message instead of just the normal sign in page
-function emailLinkError()
-{
-    const params = new URLSearchParams(window.location.search)
-    if (!params.get("error_code") && !params.get("error")) return {}
-
-    // clear it from the url so refreshing doesn't show it again
-    window.history.replaceState(null, "", window.location.pathname + "#/")
-    return { form: "That email link has expired or was already used. Click \"Forgot password?\" to get a new one, and only click the newest link once." }
-}
-
 export function Login()
 {
     const navigate = useNavigate()
@@ -29,8 +17,17 @@ export function Login()
     const [password, setPassword] = useState("")
     const [showPassword, setShowPassword] = useState(false)
     const [remember, setRemember] = useState(true)
-    const [errors, setErrors] = useState(emailLinkError)
+    const [errors, setErrors] = useState({})
     const [loading, setLoading] = useState(false)
+
+    // if a reset link was expired supabase sends us back with an error in the url
+    useEffect(() => {
+        if (window.location.search.includes("error"))
+        {
+            setErrors({ form: "That email link has expired or was already used. Click \"Forgot password?\" to get a new one." })
+            window.history.replaceState(null, "", window.location.pathname + "#/") // clear the error from the url
+        }
+    }, [])
 
     function validate()
     {
