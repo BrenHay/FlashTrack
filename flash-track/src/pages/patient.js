@@ -87,8 +87,9 @@ export function Patient() {
             .eq("patient_id", id);
 
         if (error) {
-            console.error("Error loading patients:", error.message);
+            console.error("Error loading comments:", error.message);
             setComments([]);
+            return;
         }
         // Then when mapping the data, check the ID and either have it be "You" or the patients name
         setComments(data.map((c) => ({ user: c.user_id === userId ? "You" : displayName(patient),
