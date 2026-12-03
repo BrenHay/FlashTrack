@@ -9,6 +9,18 @@ const ADMIN_EMAIL = "[ADMIN EMAIL]"
 
 export const isValidEmail = (email) => /^\S+@\S+\.\S+$/.test(email.trim())
 
+// when an email link (password reset) is expired or already used, supabase sends us back
+// with ?error_code=... in the url. show a message instead of just the normal sign in page
+function emailLinkError()
+{
+    const params = new URLSearchParams(window.location.search)
+    if (!params.get("error_code") && !params.get("error")) return {}
+
+    // clear it from the url so refreshing doesn't show it again
+    window.history.replaceState(null, "", window.location.pathname + "#/")
+    return { form: "That email link has expired or was already used. Click \"Forgot password?\" to get a new one, and only click the newest link once." }
+}
+
 export function Login()
 {
     const navigate = useNavigate()
@@ -17,7 +29,7 @@ export function Login()
     const [password, setPassword] = useState("")
     const [showPassword, setShowPassword] = useState(false)
     const [remember, setRemember] = useState(true)
-    const [errors, setErrors] = useState({})
+    const [errors, setErrors] = useState(emailLinkError)
     const [loading, setLoading] = useState(false)
 
     function validate()
@@ -38,12 +50,31 @@ export function Login()
 
         setLoading(true)
         setRememberMe(remember)
-        const { error } = await supabase.auth.signInWithPassword({ email: email.trim(), password })
-        setLoading(false)
+        const { data, error } = await supabase.auth.signInWithPassword({ email: email.trim(), password })
 
         if (error)
         {
+            setLoading(false)
             setErrors({ form: "Wrong email or password. Try again." })
+            return
+        }
+
+        // same check as patientLogin.js but for therapists, so patients can't get in here
+        const { data: account, error: accountError } = await supabase
+            .from("therapist_account")
+            .select("user_id")
+            .eq("user_id", data.user.id)
+            .maybeSingle()
+        setLoading(false)
+
+        if (accountError || !account)
+        {
+            await supabase.auth.signOut()
+            setErrors({
+                form: accountError
+                    ? "Couldn't verify this therapist account. Try again."
+                    : "This account isn't set up as a therapist. If you're a therapist, ask your administrator to approve your email. Patients can use the patient login below.",
+            })
             return
         }
 
@@ -116,6 +147,9 @@ export function Login()
                     </button>
 
                     <div className="auth-footer">
+                        <p>Are you a patient?{" "}
+                            <Link to="/patient-login" className="auth-link">Log in here</Link>
+                        </p>
                         <p>Need an account? <a href={`mailto:${ADMIN_EMAIL}`} className="auth-link">Contact your administrator</a></p>
                         <p className="auth-footnote"><ShieldIcon/> Authorized users only</p>
                     </div>

@@ -1,0 +1,45 @@
+.patient-navbar{
+    position: sticky;
+    top: 0;
+    z-index: 20;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+    padding: 10px 16px;
+    background: #fff;
+    border-bottom: 1px solid #e4e8ee;
+    box-sizing: border-box;
+}
+
+.patient-navbar a {
+  color: #0f1b2d;
+  font-weight: 600;
+  text-decoration: none;
+}
+
+.patient-navbar a:hover {
+  color: #0a5dc2;
+}
+
+.patient-navbar button {
+  min-height: 38px;
+  padding: 0 14px;
+  border: 1px solid #cbd3de;
+  border-radius: 10px;
+  background: #fff;
+  color: #0f1b2d;
+  font: inherit;
+  font-size: 14px;
+  cursor: pointer;
+}
+
+.patient-navbar button:hover {
+  background: #f4f7fb;
+}
+
+.patient-navbar a:focus-visible,
+.patient-navbar button:focus-visible {
+  outline: 2px solid #0a5dc2;
+  outline-offset: 2px;
+}

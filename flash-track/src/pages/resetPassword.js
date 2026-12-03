@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react"
-import { useNavigate } from "react-router-dom"
+import { useNavigate, useSearchParams } from "react-router-dom"
 import { supabase } from "../utils/supabase"
 import { CheckIcon, CircleIcon, LockIcon } from "../components/AuthIcons"
 import "./login.css"
@@ -7,6 +7,8 @@ import "./login.css"
 export function ResetPassword()
 {
     const navigate = useNavigate()
+    const [searchParams] = useSearchParams()
+    const isPatient = searchParams.get("patient") === "1"
 
     const [ready, setReady] = useState(undefined) // undefined while checking
     const [password, setPassword] = useState("")
@@ -48,7 +50,7 @@ export function ResetPassword()
     function backToLogin()
     {
         window.history.replaceState(null, "", window.location.pathname)
-        navigate("/")
+        navigate(isPatient ? "/patient-login" : "/")
     }
 
     return(
@@ -65,7 +67,7 @@ export function ResetPassword()
                             This reset link has expired or was already used. Open the newest link from your email,
                             or request a new one.
                         </p>
-                        <button type="button" className="auth-button" onClick={() => navigate("/forgot-password")}>Request a new link</button>
+                        <button type="button" className="auth-button" onClick={() => navigate(isPatient ? "/forgot-password?patient=1" : "/forgot-password")}>Request a new link</button>
                         <p className="auth-footer-line"><button type="button" className="auth-link auth-link-button" onClick={backToLogin}>Back to sign in</button></p>
                     </>
                 )}
