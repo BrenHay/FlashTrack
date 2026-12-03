@@ -1,0 +1,15 @@
+{
+  "files": {
+    "main.css": "/flashtrack/static/css/main.11210dd2.css",
+    "main.js": "/flashtrack/static/js/main.e1c14fb6.js",
+    "static/js/453.39df09b7.chunk.js": "/flashtrack/static/js/453.39df09b7.chunk.js",
+    "index.html": "/flashtrack/index.html",
+    "main.11210dd2.css.map": "/flashtrack/static/css/main.11210dd2.css.map",
+    "main.e1c14fb6.js.map": "/flashtrack/static/js/main.e1c14fb6.js.map",
+    "453.39df09b7.chunk.js.map": "/flashtrack/static/js/453.39df09b7.chunk.js.map"
+  },
+  "entrypoints": [
+    "static/css/main.11210dd2.css",
+    "static/js/main.e1c14fb6.js"
+  ]
+}
