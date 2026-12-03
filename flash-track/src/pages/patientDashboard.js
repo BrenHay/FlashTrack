@@ -133,6 +133,7 @@ return (
     </section>
   )}
 
+    <div className="scrollable-card">
     {sessions.length === 0 ? (
       <p className="profile-card patient-dashboard-empty">No sessions yet.</p>
     ) : (
@@ -153,6 +154,7 @@ return (
             ))}     
       </ul>
     )}
+    </div>
 
     <section className="profile-card">
       <h2>Comments</h2>

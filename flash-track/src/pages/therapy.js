@@ -4,8 +4,7 @@ import { BsPencil } from "react-icons/bs";
 
 import "./therapy.css"
 
-export function Therapy()
-{
+export function Therapy() {
     const [name, setName] = useState("");
     const [description, setDescription] = useState("");
     const [metric, setMetric] = useState("");
@@ -32,24 +31,24 @@ export function Therapy()
     }, []);
 
     //Inserts therapy into the "therapy" table
-    const insertTherapy = async() =>{
+    const insertTherapy = async () => {
         // First checks for any empty fields and displays it
-        if(metric === "" || description === "" || name === ""){
+        if (metric === "" || description === "" || name === "") {
             setStatusMessage("One or more fields are empty, please fill them out then try again.")
             setStatusType("error");
             return;
         }
         // Then attempts to insert into table
         const { error } = await supabase.from('therapy')
-        .insert({therapy_metric_name: metric, therapy_name: name, description: description})
+            .insert({ therapy_metric_name: metric, therapy_name: name, description: description })
         // If there was an error, then write to console and show an error message on the site
-        if(error){
+        if (error) {
             console.error("Error creating therapy: ", error.message)
             setStatusMessage("An Error occured creating therapy...")
             setStatusType("error");
         }
         // Else, display success
-        else{
+        else {
             console.log("Successfully created therapy")
             setStatusMessage("Successfully created therapy!")
             setStatusType("success");
@@ -61,12 +60,12 @@ export function Therapy()
         }
     }
 
-    return(
+    return (
         <div>
             <div className="therapy">
                 <div className="therapy-card">
 
-                
+
                     <header className="therapy-header">
                         <div className="therapy-header-text">
                             <h1>Create Therapy</h1>
@@ -97,7 +96,7 @@ export function Therapy()
                         onChange={(e) => { setMetric(e.target.value); }}
                     />
                     <button type="submit" className="create-button" onClick={() => insertTherapy()}>
-                        Create 
+                        Create
                         <BsPencil style={{ color: 'white', fontSize: '20px', marginLeft: '5px' }} />
                     </button>
                     {statusMessage && (
@@ -109,21 +108,25 @@ export function Therapy()
 
                 <div className="therapy-card">
                     <h2 className="therapy-list-title">Existing Therapies ({therapies.length})</h2>
-                    {therapies.length === 0 ? (
-                        <p className="therapy-list-empty">No therapies yet. Create one above!</p>
-                    ) : (
-                        <ul className="therapy-list">
-                            {therapies.map((therapy) => (
-                                <li key={therapy.therapy_id}>
-                                    <div>
-                                        <strong>{therapy.therapy_name}</strong>
-                                        <p>{therapy.description}</p>
-                                    </div>
-                                    <span className="therapy-list-metric">{therapy.therapy_metric_name}</span>
-                                </li>
-                            ))}
-                        </ul>
-                    )}
+                    <div className="scrollable-card">
+
+
+                        {therapies.length === 0 ? (
+                            <p className="therapy-list-empty">No therapies yet. Create one above!</p>
+                        ) : (
+                            <ul className="therapy-list">
+                                {therapies.map((therapy) => (
+                                    <li key={therapy.therapy_id}>
+                                        <div>
+                                            <strong>{therapy.therapy_name}</strong>
+                                            <p>{therapy.description}</p>
+                                        </div>
+                                        <span className="therapy-list-metric">{therapy.therapy_metric_name}</span>
+                                    </li>
+                                ))}
+                            </ul>
+                        )}
+                    </div>
                 </div>
             </div>
         </div>

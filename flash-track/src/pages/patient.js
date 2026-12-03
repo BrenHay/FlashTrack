@@ -92,8 +92,10 @@ export function Patient() {
             return;
         }
         // Then when mapping the data, check the ID and either have it be "You" or the patients name
-        setComments(data.map((c) => ({ user: c.user_id === userId ? "You" : displayName(patient),
-             comment: c.comment, date: new Date(c.created_at).toLocaleString() })));
+        setComments(data.map((c) => ({
+            user: c.user_id === userId ? "You" : displayName(patient),
+            comment: c.comment, date: new Date(c.created_at).toLocaleString()
+        })));
         console.log(data);
     }
 
@@ -367,13 +369,17 @@ export function Patient() {
                                                 {copiedId === p.patient_id ? "Copied" : "Copy"}
                                             </button>
                                         </div>
-                                        {p.session.length > 0 && (
-                                            <>
-                                                <p className="patient-label patient-label-spaced">Progress</p>
-                                                <ProgressChart sessions={p.session} />
-                                            </>
-                                        )}
+                                     
+                                            {p.session.length > 0 && (
+                                                <>
+                                                    <p className="patient-label patient-label-spaced">Progress</p>
+                                                    <ProgressChart sessions={p.session} />
+                                                </>
+                                            )}
+                                        
+                                                                     
                                         <p className="patient-label patient-label-spaced">Sessions</p>
+                                        <div className="scrollable-card">  
                                         {p.session.length === 0 ? (
                                             <p className="profile-hint">No sessions yet.</p>
                                         ) : (
@@ -390,6 +396,7 @@ export function Patient() {
                                                 ))}
                                             </ul>
                                         )}
+                                        </div>
 
                                         <button type="button" className="auth-button auth-button-secondary profile-button" onClick={() => navigate(`/session?patient=${p.patient_id}`)}>
                                             Create a session
