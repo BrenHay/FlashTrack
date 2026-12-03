@@ -28,7 +28,7 @@ To see the site, you will need an account for both the therapist and the patient
 please email me if you are in need of such an account at:
 bhaywoo4@kent.edu
 
-******************* Extra Notes ***********************************
+******************* Extra Notes ************************************
 
 To make new pages, simply put [page].js file into the pages folder in src->pages, and then you'll need to go to app.js and do the following:
 
