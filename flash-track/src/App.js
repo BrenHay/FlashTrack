@@ -16,10 +16,9 @@ import { Layout } from './layout';
 import { PatientLayout } from "./PatientLayout";
 import { ProtectedRoute } from './components/ProtectedRoute';
 
-// expired email links come back as "#error=..." which isn't a real page, so send them to the login page
-// (the login page reads the error from the url and shows a message)
+// expired email links come back as #error=... which isnt a page, so go to the login page
 if (window.location.hash.startsWith("#error")) {
-  window.history.replaceState(null, "", window.location.pathname + window.location.search + "#/")
+  window.location.hash = "/"
 }
 
 // We wrap all the routes in another route for the Navbar, to add to the navbar you only need to edit
