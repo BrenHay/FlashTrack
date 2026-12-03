@@ -369,8 +369,22 @@
   background: #912018;
 }
 
+.scrollable-card {
+  width: calc(100% - 32px);
+  max-height: 325px;
+  overflow-y: auto;
+  padding: 15px;
+  border: 1px solid #ccc;
+  border-radius: 12px;
+  background-color: #fff;
+
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
 .comments-container {
-  width: calc(100% - 18px);
+  width: calc(100% - 32px);
   max-height: 400px;
   overflow-y: auto;
   padding: 15px;
