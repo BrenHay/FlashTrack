@@ -5,7 +5,7 @@ import "./patientNavbar.css";
 export function PatientNavbar() {
   async function signOut() {
     await supabase.auth.signOut();
-    window.location.hash = "/";
+    window.location.hash = "/patient-login";
   }
 
   return (

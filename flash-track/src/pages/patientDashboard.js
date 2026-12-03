@@ -1,6 +1,7 @@
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { supabase } from "../utils/supabase";
 import { ProgressChart } from "../components/ProgressChart";
+import { BsPencil } from "react-icons/bs";
 import "./profile.css";
 import "./patient.css";
 import "./patientDashboard.css";
@@ -9,6 +10,60 @@ export function PatientDashboard() {
     const [loading, setLoading] = useState(true);
     const [error, setError]= useState("");
     const [patient, setPatient] = useState(null);
+    const [userId, setUserId] = useState(null);
+
+    // comments, same idea as Brenden's comments on the therapist patient page
+    const [comments, setComments] = useState([]);
+    const [comment, setComment] = useState("");
+    const [sendStatus, setSendStatus] = useState("");
+    const [sendStatusMessage, setSendStatusMessage] = useState("");
+    const commentsEndRef = useRef(null);
+
+    async function loadComments(patientId, myId) {
+        const { data, error } = await supabase
+            .from("comments")
+            .select("*")
+            .eq("patient_id", patientId)
+            .order("created_at");
+
+        if (error) {
+            console.error("Error loading comments:", error.message);
+            setComments([]);
+            return;
+        }
+        // your own comments say "You", the rest are from your therapist
+        setComments(data.map((c) => ({ user: c.user_id === myId ? "You" : "Your therapist",
+             comment: c.comment, date: new Date(c.created_at).toLocaleString() })));
+    }
+
+    async function sendComment() {
+        if (comment.trim() === "") {
+            setSendStatus("error");
+            setSendStatusMessage("Comment field is empty, please input some text and try again");
+            return;
+        }
+
+        const { error } = await supabase
+            .from("comments")
+            .insert({ user_id: userId, comment: comment.trim(), patient_id: patient.patient_id });
+
+        if (error) {
+            console.error("Failed to send comment:", error.message);
+            setSendStatus("error");
+            setSendStatusMessage("Failed to send comment, please try again.");
+        }
+        else {
+            setSendStatus("success");
+            setSendStatusMessage("Sent comment successfully!");
+            loadComments(patient.patient_id, userId);
+            setComment("");
+        }
+    }
+
+    // scroll to the newest comment
+    useEffect(() => {
+        commentsEndRef.current?.scrollIntoView({ behavior: "smooth", block: "nearest" });
+    }, [comments]);
 
     useEffect(()=>{
         async function load() {
@@ -34,18 +89,12 @@ export function PatientDashboard() {
                 return;
             }
 
-            console.log("mapping:", mapping, "error:", mappingError);
             const { data, error: patientError }=
                 await supabase  
                     .from("patient_profile")
                     .select('patient_id, profile_name, session(session_id,date, therapy_metric_measurement, therapy(therapy_name, therapy_metric_name))')
                     .eq("patient_id", mapping.patient_id)
                     .maybeSingle();
-            
-            //console logs for testing data retrieval
-            console.log("PATIENT PROFILE:", data);
-            console.log("SESSIONS:", data?.session);
-            console.log("profile:", data, "Error:", patientError);
 
             if (patientError || !data){
                 setError(patientError?.message || "Patient profile not found.");
@@ -54,6 +103,8 @@ export function PatientDashboard() {
             }
 
             setPatient(data);
+            setUserId(auth.user.id);
+            loadComments(data.patient_id, auth.user.id);
             setLoading(false);
         }
         load();
@@ -102,6 +153,39 @@ return (
             ))}     
       </ul>
     )}
+
+    <section className="profile-card">
+      <h2>Comments</h2>
+      <div className="comments-container">
+        {comments.length === 0 && <p className="profile-hint">No comments yet.</p>}
+        {comments.map((c, index) => (
+          <div className="comment-card" key={index}>
+            <div className="comment-content">
+              {c.comment}
+            </div>
+            <p>
+              From: <b className={`sent-by ${c.user === "You" ? "you" : ""}`}>{c.user}</b>
+            </p>
+            <p>{c.date}</p>
+          </div>
+        ))}
+        <div ref={commentsEndRef}></div>
+      </div>
+      <div className="send-comment">
+        <textarea id="comment"
+          placeholder="Comment..."
+          value={comment}
+          onChange={(e) => { setComment(e.target.value); setSendStatusMessage(""); }}></textarea>
+        <button type="button" onClick={sendComment}>Send
+          <BsPencil style={{ color: 'white', fontSize: '20px', marginLeft: '5px' }} />
+        </button>
+      </div>
+      {sendStatusMessage && (
+        <p className={`status-message ${sendStatus}`}>
+          {sendStatusMessage}
+        </p>
+      )}
+    </section>
   </main>
 );
 
